@@ -2,54 +2,59 @@
 
 ## 1. Giới thiệu dự án
 
-Dự án xây dựng module tìm kiếm cho thuê xe trên nền tảng web, sử dụng Python, Flask và MySQL.
+Dự án xây dựng hệ thống tìm kiếm cho thuê xe trên nền tảng web, sử dụng Python, Flask và MySQL.
 
 Hệ thống cho phép khách hàng tìm kiếm xe theo địa điểm, thời gian thuê và các tiêu chí lọc. Khách hàng có thể xem thông tin xe, kiểm tra tình trạng khả dụng, tính chi phí thuê dự kiến và lựa chọn xe phù hợp.
 
-Dự án được thực hiện bởi Nhóm 9, môn Công nghệ phần mềm, Trường Đại học Sư phạm – Đại học Đà Nẵng.
+Dự án được thực hiện bởi **Nhóm 9**, môn Công nghệ phần mềm, Trường Đại học Sư phạm – Đại học Đà Nẵng.
 
 ### 1.1. Thông tin dự án
 
 | Hạng mục | Nội dung |
 |---|---|
 | Tên dự án | VR5 – Tìm kiếm cho thuê xe |
-| Ngôn ngữ | Python |
+| Ngôn ngữ lập trình | Python 3.13.x |
 | Framework | Flask |
-| Cơ sở dữ liệu | MySQL |
-| Kiến trúc | MVC |
+| Cơ sở dữ liệu | MySQL 8.0 |
+| Kiến trúc | MVC kết hợp Service và Repository |
 | IDE | Visual Studio Code |
 | Quản lý mã nguồn | Git và GitHub |
 | Số thành viên | 6 |
+| Repository | https://github.com/VR5TimKiemXe/VR5-Car-Rental-Search |
 
-### 1.2. Chức năng chính
+### 1.2. Các chức năng chính
 
-- F01 – Tìm kiếm xe và kiểm tra khả dụng.
-- F02 – Lọc và sắp xếp kết quả.
-- F03 – Tính toán chi phí thuê.
-- F04 – Xem chi tiết và chọn xe.
-- F05 – Quản lý lịch sử tìm kiếm và gợi ý.
-- F06 – Đề xuất xe.
+| Mã chức năng | Tên chức năng | Nội dung |
+|---|---|---|
+| F01 | Tìm kiếm và kiểm tra khả dụng | Tìm kiếm xe theo địa điểm, ngày nhận, ngày trả và kiểm tra tình trạng xe |
+| F02 | Lọc và sắp xếp | Lọc xe theo tiêu chí và sắp xếp kết quả |
+| F03 | Tính chi phí thuê | Tính số ngày thuê và tổng chi phí dự kiến |
+| F04 | Xem chi tiết và chọn xe | Hiển thị thông tin chi tiết và xử lý lựa chọn xe |
+| F05 | Lịch sử tìm kiếm và gợi ý | Lưu lịch sử tìm kiếm và gợi ý từ khóa |
+| F06 | Đề xuất xe | Xếp hạng và đề xuất xe phù hợp |
 
 ## 2. Công nghệ sử dụng
 
 | Công nghệ | Mục đích |
 |---|---|
-| Python | Ngôn ngữ lập trình backend |
+| Python 3.13.x | Ngôn ngữ lập trình backend |
 | Flask | Xây dựng ứng dụng web |
-| Flask-SQLAlchemy | Kết nối và thao tác với MySQL |
+| Flask-SQLAlchemy | Kết nối và thao tác với cơ sở dữ liệu |
 | PyMySQL | Driver kết nối MySQL |
-| HTML, CSS, JavaScript | Xây dựng giao diện |
+| HTML | Xây dựng cấu trúc giao diện |
+| CSS | Thiết kế giao diện |
+| JavaScript | Xử lý tương tác phía người dùng |
 | Bootstrap | Hỗ trợ thiết kế giao diện |
-| MySQL | Lưu trữ dữ liệu |
+| MySQL 8.0 | Lưu trữ dữ liệu |
 | Git | Quản lý phiên bản mã nguồn |
 | GitHub | Lưu trữ và tích hợp mã nguồn |
 | pytest | Kiểm thử phần mềm |
 
 ## 3. Kiến trúc hệ thống
 
-Hệ thống được xây dựng theo mô hình MVC kết hợp Service và Repository để tách biệt giao diện, điều khiển, nghiệp vụ và truy cập dữ liệu.
+Hệ thống được xây dựng theo mô hình MVC kết hợp Service và Repository nhằm tách biệt giao diện, điều khiển, xử lý nghiệp vụ và truy cập dữ liệu.
 
-### 3.1. Các lớp trong hệ thống
+### 3.1. Các thành phần trong kiến trúc
 
 | Thành phần | Trách nhiệm |
 |---|---|
@@ -59,16 +64,16 @@ Hệ thống được xây dựng theo mô hình MVC kết hợp Service và Rep
 | Service | Xử lý nghiệp vụ của từng chức năng |
 | Repository | Truy vấn và thao tác với cơ sở dữ liệu |
 
-### 3.2. Cấu trúc thư mục
+### 3.2. Cấu trúc thư mục và phân công người phụ trách
 
 ```text
 VR5-Car-Rental-Search/
 │
 ├── app/
-│   ├── __init__.py
-│   ├── config.py
+│   ├── __init__.py                       # Chung – Cả nhóm
+│   ├── config.py                         # Chung – Cả nhóm
 │   │
-│   ├── common/
+│   ├── common/                           # Thành phần dùng chung – Cả nhóm
 │   │   ├── base_controller.py
 │   │   ├── base_service.py
 │   │   ├── base_repository.py
@@ -76,7 +81,8 @@ VR5-Car-Rental-Search/
 │   │   ├── exceptions.py
 │   │   └── constants.py
 │   │
-│   ├── models/
+│   ├── models/                           # Database dùng chung
+│   │   │                                   # Phụ trách chính: Phan Thị Thanh Huyền
 │   │   ├── base.py
 │   │   ├── nguoi_dung.py
 │   │   ├── xe.py
@@ -86,82 +92,91 @@ VR5-Car-Rental-Search/
 │   │   ├── hinh_anh_xe.py
 │   │   ├── bao_tri_xe.py
 │   │   ├── tien_ich.py
+│   │   ├── xe_tien_ich.py
 │   │   └── danh_gia.py
 │   │
 │   ├── repositories/
-│   │   ├── xe_repository.py
-│   │   ├── lich_su_repository.py
-│   │   └── danh_gia_repository.py
+│   │   ├── xe_repository.py              # Phan Thị Thanh Huyền – F01
+│   │   ├── lich_su_repository.py         # Đồng Ngọc Phúc – F05
+│   │   └── danh_gia_repository.py        # Dùng chung – Phối hợp
 │   │
 │   ├── services/
-│   │   ├── search_service.py
-│   │   ├── availability_service.py
-│   │   ├── filter_service.py
-│   │   ├── pricing_service.py
-│   │   ├── history_service.py
-│   │   └── recommendation_service.py
+│   │   ├── search_service.py             # Phan Thị Thanh Huyền – F01
+│   │   ├── availability_service.py       # Phan Thị Thanh Huyền – F01
+│   │   ├── filter_service.py             # Nguyễn Võ Khánh Linh – F02
+│   │   ├── pricing_service.py            # Thới Đình Thị Thanh Lũy – F03
+│   │   ├── history_service.py            # Đồng Ngọc Phúc – F05
+│   │   └── recommendation_service.py     # Trần Xuân Sang – F06
 │   │
 │   ├── controllers/
-│   │   ├── search_controller.py
-│   │   ├── filter_controller.py
-│   │   ├── pricing_controller.py
-│   │   ├── history_controller.py
-│   │   ├── detail_controller.py
-│   │   └── recommendation_controller.py
+│   │   ├── search_controller.py          # Phan Thị Thanh Huyền – F01
+│   │   ├── filter_controller.py          # Nguyễn Võ Khánh Linh – F02
+│   │   ├── pricing_controller.py         # Thới Đình Thị Thanh Lũy – F03
+│   │   ├── history_controller.py         # Đồng Ngọc Phúc – F05
+│   │   ├── detail_controller.py          # Đoàn Thị Thảo Trâm – F04
+│   │   └── recommendation_controller.py  # Trần Xuân Sang – F06
 │   │
 │   ├── templates/
-│   │   ├── base.html
+│   │   ├── base.html                     # Chung – Cả nhóm
 │   │   ├── search/
-│   │   │   ├── index.html
-│   │   │   └── results.html
+│   │   │   ├── index.html                # Phan Thị Thanh Huyền – F01
+│   │   │   └── results.html              # Phan Thị Thanh Huyền – F01
 │   │   ├── vehicle/
-│   │   │   └── detail.html
+│   │   │   └── detail.html               # Đoàn Thị Thảo Trâm – F04
 │   │   └── components/
-│   │       ├── search_form.html
-│   │       ├── filter_sidebar.html
-│   │       └── vehicle_card.html
+│   │       ├── search_form.html          # Phan Thị Thanh Huyền – F01
+│   │       ├── filter_sidebar.html       # Nguyễn Võ Khánh Linh – F02
+│   │       └── vehicle_card.html         # Đoàn Thị Thảo Trâm – F04
 │   │
 │   └── static/
-│       ├── css/
-│       ├── js/
-│       └── images/
+│       ├── css/                          # Giao diện – Cả nhóm
+│       ├── js/                           # Giao diện – Cả nhóm
+│       └── images/                       # Tài nguyên giao diện – Cả nhóm
 │
 ├── tests/
-│   ├── unit/
-│   ├── integration/
-│   └── conftest.py
+│   ├── unit/                             # Mỗi thành viên kiểm thử module
+│   ├── integration/                      # Cả nhóm
+│   └── conftest.py                       # Chung – Cả nhóm
 │
-├── database/
-│   ├── schema.sql
-│   └── seed.sql
+├── database/                             # Phan Thị Thanh Huyền – Phụ trách database
+│   ├── schema.sql                        # Cấu trúc database dùng chung
+│   └── seed.sql                          # Dữ liệu mẫu dùng chung
 │
 ├── docs/
-│   ├── architecture.md
-│   └── api.md
+│   ├── architecture.md                   # Chung – Cả nhóm
+│   └── api.md                            # Chung – Cả nhóm
 │
-├── .env.example
-├── .gitignore
-├── requirements.txt
-├── run.py
-└── README.md
+├── .env.example                          # Chung – Cả nhóm
+├── .gitignore                            # Chung – Cả nhóm
+├── requirements.txt                      # Chung – Cả nhóm
+├── run.py                                # Chung – Cả nhóm
+└── README.md                             # Chung – Cả nhóm
 ```
 
-Đây là cấu trúc đích của dự án. Các thư mục và file được tạo theo từng giai đoạn, không bắt buộc phải có đầy đủ ngay từ đầu.
+**Lưu ý:**
+
+- Đây là cấu trúc thư mục mục tiêu, các file được tạo theo từng giai đoạn phát triển.
+- Tên thành viên trong cấu trúc thể hiện người chịu trách nhiệm chính.
+- Các thành viên có thể phối hợp chỉnh sửa file khi cần tích hợp.
+- Huyền phụ trách thiết kế database dùng chung và phối hợp thống nhất Model; không có nghĩa Huyền phải lập trình nghiệp vụ của tất cả các module.
+- Các file chưa được tạo không bắt buộc phải có ngay từ đầu.
 
 ## 4. Phân công công việc cho 6 thành viên
 
 Mỗi thành viên chịu trách nhiệm chính một module nghiệp vụ, bao gồm Controller, Service, View và kiểm thử tương ứng.
 
-### 4.1. Bảng phân công
+Ngoài nhiệm vụ phát triển F01, Phan Thị Thanh Huyền phụ trách điều phối thiết kế cấu trúc cơ sở dữ liệu dùng chung để đảm bảo các module sử dụng thống nhất dữ liệu.
 
-| STT | Thành viên | Module | Nhiệm vụ |
-|---|---|---|---|
-| 1 | Phan Thị Thanh Huyền | F01 – Tìm kiếm và kiểm tra khả dụng | Tìm kiếm xe, kiểm tra ngày thuê, kiểm tra tình trạng xe |
-| 2 | Nguyễn Võ Khánh Linh | F02 – Lọc và sắp xếp | Lọc xe theo tiêu chí, kết hợp nhiều bộ lọc, sắp xếp kết quả |
-| 3 | Thới Đình Thị Thanh Lũy | F03 – Tính chi phí thuê | Tính số ngày thuê, tính tổng chi phí, cập nhật chi phí |
-| 4 | Đoàn Thị Thảo Trâm | F04 – Xem chi tiết và chọn xe | Hiển thị thông tin chi tiết xe, xử lý lựa chọn xe |
-| 5 | Đồng Ngọc Phúc | F05 – Lịch sử tìm kiếm và gợi ý | Lưu lịch sử, sử dụng lại điều kiện tìm kiếm, gợi ý từ khóa |
-| 6 | Trần Xuân Sang | F06 – Đề xuất xe | Xếp hạng xe, đề xuất và hiển thị xe phù hợp |
+### 4.1. Bảng phân công tổng quan
+
+| STT | Thành viên | Module | Nhiệm vụ chính |
+|---:|---|---|---|
+| 1 | **Phan Thị Thanh Huyền** | F01 – Tìm kiếm và kiểm tra khả dụng | Tìm kiếm xe, kiểm tra ngày thuê, kiểm tra tình trạng xe; thiết kế database dùng chung |
+| 2 | **Nguyễn Võ Khánh Linh** | F02 – Lọc và sắp xếp | Lọc xe theo tiêu chí, kết hợp nhiều bộ lọc, sắp xếp kết quả |
+| 3 | **Thới Đình Thị Thanh Lũy** | F03 – Tính chi phí thuê | Tính số ngày thuê, tổng chi phí và cập nhật chi phí dự kiến |
+| 4 | **Đoàn Thị Thảo Trâm** | F04 – Xem chi tiết và chọn xe | Hiển thị thông tin chi tiết xe, xử lý lựa chọn xe |
+| 5 | **Đồng Ngọc Phúc** | F05 – Lịch sử tìm kiếm và gợi ý | Lưu lịch sử, sử dụng lại điều kiện tìm kiếm, gợi ý từ khóa |
+| 6 | **Trần Xuân Sang** | F06 – Đề xuất xe | Xếp hạng xe, đề xuất và hiển thị xe phù hợp |
 
 ### 4.2. Phân công chi tiết
 
@@ -173,11 +188,23 @@ Các công việc:
 
 - Xây dựng form tìm kiếm theo địa điểm, ngày nhận và ngày trả.
 - Kiểm tra dữ liệu tìm kiếm hợp lệ.
-- Tính số ngày thuê.
-- Kiểm tra xe đã đặt, đang thuê hoặc đang bảo trì.
-- Truy vấn danh sách xe phù hợp.
+- Truy vấn danh sách xe phù hợp với điều kiện tìm kiếm.
+- Kiểm tra xe đã được đặt, đang thuê hoặc đang bảo trì trong khoảng thời gian khách yêu cầu.
+- Loại bỏ các xe không khả dụng khỏi kết quả tìm kiếm.
 - Hiển thị kết quả tìm kiếm.
 - Kiểm thử US01, US04, US07.
+
+**Nhiệm vụ bổ sung: Thiết kế cơ sở dữ liệu dùng chung**
+
+- Phân tích yêu cầu dữ liệu của toàn bộ 6 module.
+- Thiết kế cấu trúc bảng, thuộc tính, kiểu dữ liệu, khóa chính và khóa ngoại.
+- Thống nhất các bảng dùng chung như người dùng, xe, loại xe, đơn đặt xe, bảo trì xe, hình ảnh, tiện ích và đánh giá.
+- Xây dựng file `database/schema.sql` và dữ liệu mẫu `database/seed.sql`.
+- Kiểm tra tính nhất quán giữa các bảng và quan hệ dữ liệu.
+- Trao đổi với các thành viên trước khi thay đổi cấu trúc database.
+- Hỗ trợ các thành viên tích hợp Model với database đã thống nhất.
+
+**Phạm vi không phụ trách:** Huyền thiết kế cấu trúc dữ liệu đơn đặt xe để các module sử dụng, nhưng không phụ trách lập trình toàn bộ nghiệp vụ tạo đơn, xác nhận đơn, hủy đơn hoặc thanh toán.
 
 File phụ trách chính:
 
@@ -187,6 +214,12 @@ app/services/search_service.py
 app/services/availability_service.py
 app/templates/search/index.html
 app/templates/search/results.html
+app/templates/components/search_form.html
+app/repositories/xe_repository.py
+
+database/schema.sql
+database/seed.sql
+app/models/
 ```
 
 Nhánh Git:
@@ -228,7 +261,7 @@ feature/filter
 Các công việc:
 
 - Xây dựng Pricing Service.
-- Tính số ngày thuê.
+- Tính số ngày thuê theo ngày nhận và ngày trả.
 - Tính tổng chi phí thuê dự kiến.
 - Cập nhật chi phí khi thay đổi ngày nhận hoặc ngày trả.
 - Kiểm tra dữ liệu ngày và giá thuê.
@@ -324,7 +357,7 @@ Nhánh Git:
 feature/recommendation
 ```
 
-## 5. Các module dùng chung
+## 5. Các thành phần dùng chung
 
 Các thành phần dùng chung được thống nhất trước khi phát triển module nghiệp vụ.
 
@@ -343,9 +376,17 @@ Các thành phần dùng chung được thống nhất trước khi phát triể
 | Vehicle Card | Giao diện hiển thị một xe |
 | Database Schema | Cấu trúc database thống nhất |
 
+### 5.1. Trách nhiệm quản lý thành phần dùng chung
+
+- **Phan Thị Thanh Huyền:** Phụ trách thiết kế database dùng chung, xây dựng schema và phối hợp thống nhất Model.
+- **Các thành viên còn lại:** Sử dụng database và Model đã thống nhất để phát triển nghiệp vụ của module được giao.
+- **Toàn nhóm:** Phối hợp xây dựng và thống nhất App Factory, Config, Base Controller, Base Service, Base Repository, Validators, Exceptions và các thành phần kiến trúc dùng chung.
+
 Các thành phần dùng chung không được tự ý thay đổi bởi từng thành viên. Khi cần sửa, phải thông báo và thống nhất với nhóm trước khi tạo Pull Request.
 
-### 5.1. Quan hệ kế thừa
+### 5.2. Quan hệ kế thừa
+
+**BaseController**
 
 ```text
 BaseController
@@ -355,8 +396,11 @@ BaseController
     ├── HistoryController
     ├── DetailController
     └── RecommendationController
+```
 
+**BaseService**
 
+```text
 BaseService
     ├── SearchService
     ├── AvailabilityService
@@ -364,8 +408,11 @@ BaseService
     ├── PricingService
     ├── HistoryService
     └── RecommendationService
+```
 
+**BaseRepository**
 
+```text
 BaseRepository
     ├── XeRepository
     ├── LichSuRepository
@@ -382,10 +429,10 @@ Mỗi thành viên thực hiện các bước sau trên máy tính cá nhân.
 
 Cài đặt:
 
-- Python 3.11 hoặc phiên bản đã thống nhất.
+- Python 3.13.x.
 - Visual Studio Code.
 - Git.
-- MySQL Server.
+- MySQL Server 8.0.
 - MySQL Workbench.
 - Extension Python và Python Debugger trong VS Code.
 
@@ -397,15 +444,15 @@ git --version
 mysql --version
 ```
 
+Lưu ý: Nhóm thống nhất sử dụng Python phiên bản 3.13.x. Các thành viên nên sử dụng cùng dòng phiên bản để hạn chế lỗi khác biệt môi trường.
+
 ### 6.2. Clone repository
 
 Mở VS Code, chọn Terminal → New Terminal.
 
 ```bash
-git clone https://github.com/USERNAME/VR5-Car-Rental-Search.git
+git clone https://github.com/VR5TimKiemXe/VR5-Car-Rental-Search.git
 ```
-
-Thay `USERNAME` bằng tên tài khoản hoặc tổ chức sở hữu repository.
 
 Di chuyển vào thư mục dự án:
 
@@ -433,6 +480,18 @@ Kích hoạt môi trường trên Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 ```
 
+Nếu PowerShell chặn thực thi script, chạy:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+Sau đó kích hoạt lại:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
 Nếu sử dụng Command Prompt:
 
 ```cmd
@@ -442,6 +501,8 @@ Nếu sử dụng Command Prompt:
 Sau khi kích hoạt, terminal sẽ hiển thị tiền tố `(.venv)`.
 
 ### 6.4. Cài đặt thư viện
+
+Nếu repository đã có `requirements.txt`:
 
 ```bash
 pip install -r requirements.txt
@@ -459,7 +520,7 @@ Sau khi cài đặt, cập nhật danh sách thư viện:
 pip freeze > requirements.txt
 ```
 
-Lưu ý: Chỉ cập nhật `requirements.txt` khi đã thống nhất với nhóm để tránh ghi đè danh sách thư viện của người khác.
+Lưu ý: Chỉ cập nhật `requirements.txt` khi đã thống nhất với nhóm để tránh ghi đè danh sách thư viện dùng chung.
 
 ## 7. Cấu hình MySQL
 
@@ -468,7 +529,7 @@ Lưu ý: Chỉ cập nhật `requirements.txt` khi đã thống nhất với nh�
 Mở MySQL Workbench và chạy:
 
 ```sql
-CREATE DATABASE module_tim_kiem_thue_xe
+CREATE DATABASE IF NOT EXISTS module_tim_kiem_thue_xe
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 ```
@@ -481,7 +542,7 @@ Chạy file:
 database/schema.sql
 ```
 
-File này chứa cấu trúc các bảng đã thống nhất của dự án.
+File này chứa cấu trúc các bảng đã được nhóm thống nhất.
 
 Nếu có dữ liệu mẫu, chạy tiếp:
 
@@ -489,7 +550,14 @@ Nếu có dữ liệu mẫu, chạy tiếp:
 database/seed.sql
 ```
 
-Không tự ý sửa schema hoặc thêm trường dữ liệu nếu chưa thống nhất với thành viên phụ trách database.
+Lưu ý:
+
+- Database được thiết kế dùng chung cho các module.
+- Không tự ý tạo bảng trùng với bảng đã có.
+- Không tự ý thay đổi tên cột, kiểu dữ liệu, khóa chính hoặc khóa ngoại.
+- Khi cần sửa schema, phải trao đổi với thành viên phụ trách database và thống nhất với nhóm.
+- Các module chỉ sử dụng những bảng và trường dữ liệu cần thiết cho nghiệp vụ của mình.
+- Dữ liệu đơn đặt xe và bảo trì được sử dụng để kiểm tra khả dụng; nghiệp vụ quản lý đơn và bảo trì thuộc phạm vi chức năng tương ứng của hệ thống.
 
 ### 7.3. Tạo file môi trường
 
@@ -530,14 +598,14 @@ Không phát triển trực tiếp trên `main`.
 
 Mỗi thành viên sử dụng nhánh riêng:
 
-| Module | Nhánh |
-|---|---|
-| Tìm kiếm | `feature/search` |
-| Lọc | `feature/filter` |
-| Tính chi phí | `feature/pricing` |
-| Chi tiết xe | `feature/vehicle-detail` |
-| Lịch sử tìm kiếm | `feature/search-history` |
-| Đề xuất xe | `feature/recommendation` |
+| Thành viên | Module | Nhánh |
+|---|---|---|
+| Phan Thị Thanh Huyền | F01 – Tìm kiếm | `feature/search` |
+| Nguyễn Võ Khánh Linh | F02 – Lọc và sắp xếp | `feature/filter` |
+| Thới Đình Thị Thanh Lũy | F03 – Tính chi phí | `feature/pricing` |
+| Đoàn Thị Thảo Trâm | F04 – Chi tiết xe | `feature/vehicle-detail` |
+| Đồng Ngọc Phúc | F05 – Lịch sử tìm kiếm | `feature/search-history` |
+| Trần Xuân Sang | F06 – Đề xuất xe | `feature/recommendation` |
 
 ### 9.2. Tạo nhánh làm việc
 
@@ -547,6 +615,13 @@ Ví dụ thành viên phụ trách F02:
 git checkout main
 git pull origin main
 git checkout -b feature/filter
+```
+
+Nếu nhánh đã tồn tại trên GitHub:
+
+```bash
+git fetch origin
+git checkout -b feature/filter origin/feature/filter
 ```
 
 ### 9.3. Phát triển module
@@ -571,6 +646,8 @@ Nếu đã hoàn thành phần việc:
 git add app/
 git commit -m "feat: implement vehicle filtering"
 ```
+
+Đối với các thay đổi liên quan đến database, chỉ đưa file đã được thống nhất vào commit.
 
 ### 9.4. Push code lên GitHub
 
@@ -656,23 +733,24 @@ Nếu có xung đột, giải quyết xung đột và chạy lại test trước
 - Model phản ánh cấu trúc database đã thống nhất.
 - Các module sử dụng thành phần dùng chung thay vì viết lại.
 - Không tự ý thay đổi cấu trúc thư mục, API hoặc schema.
+- Các module phải thống nhất cách sử dụng trạng thái và dữ liệu chung.
 
 ### 10.3. Quy tắc commit
 
 Sử dụng các tiền tố:
 
-```text
-feat: thêm chức năng
-fix: sửa lỗi
-test: bổ sung kiểm thử
-refactor: tái cấu trúc code
-docs: cập nhật tài liệu
-chore: công việc cấu hình
-```
+| Tiền tố | Ý nghĩa |
+|---|---|
+| `feat:` | Thêm chức năng |
+| `fix:` | Sửa lỗi |
+| `test:` | Bổ sung kiểm thử |
+| `refactor:` | Tái cấu trúc code |
+| `docs:` | Cập nhật tài liệu |
+| `chore:` | Công việc cấu hình |
 
 Ví dụ:
 
-```text
+```bash
 feat: add vehicle search
 feat: implement vehicle filtering
 fix: validate rental dates
@@ -703,9 +781,10 @@ Kiểm thử các module khi kết nối với database và các thành phần k
 ### 11.3. Các trường hợp cần kiểm tra
 
 - Tìm kiếm với dữ liệu hợp lệ.
-- Ngày nhận lớn hơn hoặc bằng ngày trả.
+- Ngày nhận và ngày trả hợp lệ.
+- Ngày trả không hợp lệ hoặc không sau ngày nhận.
 - Thiếu ngày nhận hoặc ngày trả.
-- Xe đã được đặt, đang thuê hoặc bảo trì.
+- Xe đã được đặt, đang thuê hoặc bảo trì trong khoảng thời gian tìm kiếm.
 - Lọc theo nhiều tiêu chí.
 - Tính số ngày thuê và tổng chi phí.
 - Không tìm thấy xe phù hợp.
@@ -728,6 +807,14 @@ Mỗi thành viên cần hoàn thành các bước:
 7. Gửi thành viên phụ trách tích hợp review.
 8. Sửa lỗi nếu có.
 9. Merge sau khi được chấp thuận.
+
+**Đối với database dùng chung:**
+
+1. Phan Thị Thanh Huyền thiết kế và thống nhất cấu trúc database với nhóm.
+2. Các thành viên kiểm tra Model và truy vấn của module tương thích với schema.
+3. Khi cần thêm hoặc sửa bảng, cột, khóa hoặc quan hệ, thành viên đề xuất thay đổi và trao đổi với Huyền cùng nhóm.
+4. Sau khi thay đổi database được thống nhất, cập nhật schema và các Model liên quan.
+5. Các thành viên chạy kiểm thử lại module sau khi cập nhật.
 
 Sau khi tất cả module được tích hợp, nhóm chạy kiểm thử hệ thống và hoàn thiện tài liệu báo cáo.
 
@@ -756,4 +843,4 @@ Sau khi tất cả module được tích hợp, nhóm chạy kiểm thử hệ t
 
 ---
 
-**Lưu ý:** README này là tài liệu hướng dẫn phát triển dự án. Các thông tin như tên repository, tài khoản GitHub, cấu hình MySQL và các file dùng chung cần được cập nhật theo cấu trúc thực tế của nhóm khi triển khai.
+**Lưu ý:** README này là tài liệu hướng dẫn phát triển dự án. Cấu trúc thư mục, database, API, cấu hình môi trường và các thành phần dùng chung cần được cập nhật theo trạng thái triển khai thực tế của nhóm. Mọi thay đổi ảnh hưởng đến nhiều module phải được trao đổi và thống nhất trước khi tích hợp.
