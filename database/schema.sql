@@ -126,7 +126,7 @@ CREATE TABLE LICH_SU_TIM_KIEM (
     CHECK (
         ngay_nhan IS NULL
         OR ngay_tra IS NULL
-        OR ngay_tra > ngay_nhan
+        OR ngay_tra >= ngay_nhan
     )
 ) ENGINE = InnoDB;
 
@@ -189,7 +189,7 @@ CREATE TABLE DON_DAT_XE (
     ON DELETE RESTRICT ON UPDATE CASCADE,
 
     CONSTRAINT chk_don_dat_ngay
-    CHECK (ngay_tra > ngay_nhan),
+    CHECK (ngay_tra >= ngay_nhan),
 
     CONSTRAINT chk_don_dat_so_ngay
     CHECK (so_ngay_thue > 0),
