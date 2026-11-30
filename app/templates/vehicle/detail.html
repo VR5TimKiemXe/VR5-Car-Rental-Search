@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Chi tiết xe - {{ xe.ten_xe }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <a href="javascript:history.back()" class="btn btn-outline-secondary mb-3">&larr; Quay lại danh sách</a>
+
+    <div class="card shadow-sm">
+        <div class="row g-0">
+            <div class="col-md-6">
+                <img src="{{ xe.hinh_anh or url_for('static', filename='images/default-car.png') }}" 
+                     class="img-fluid rounded-start w-100" alt="{{ xe.ten_xe }}">
+            </div>
+            <div class="col-md-6">
+                <div class="card-body">
+                    <h2 class="card-title text-primary">{{ xe.ten_xe }}</h2>
+                    <p class="fs-4 fw-bold text-danger">{{ "{:,.0f}".format(xe.gia_thue_ngay) }} VNĐ / ngày</p>
+                    
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item"><strong>Số chỗ ngồi:</strong> {{ xe.so_cho }} chỗ</li>
+                        <li class="list-group-item"><strong>Nhiên liệu:</strong> {{ xe.nhien_lieu or 'Đang cập nhật' }}</li>
+                        <li class="list-group-item">
+                            <strong>Tình trạng:</strong> 
+                            {% if xe.trang_thai == 'san_sang' %}
+                                <span class="badge bg-success">Sẵn sàng cho thuê</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Không khả dụng</span>
+                            {% endif %}
+                        </li>
+                    </ul>
+
+                    <form action="{{ url_for('detail.select_vehicle', xe_id=xe.id) }}" method="POST">
+                        <input type="hidden" name="ngay_nhan" value="{{ ngay_nhan }}">
+                        <input type="hidden" name="ngay_tra" value="{{ ngay_tra }}">
+                        <button type="submit" class="btn btn-primary btn-lg w-100"
+                                {% if xe.trang_thai != 'san_sang' %}disabled{% endif %}>
+                            Chọn thuê xe này
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <h4>Đánh giá từ khách hàng ({{ danh_gia_list|length }})</h4>
+        {% if danh_gia_list %}
+            {% for dg in danh_gia_list %}
+                <div class="border rounded p-3 mb-2">
+                    <strong>Điểm: {{ dg.so_sao }}/5</strong>
+                    <p class="mb-0">{{ dg.noi_dung }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted">Chưa có đánh giá nào cho xe này.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
