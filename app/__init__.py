@@ -1,3 +1,4 @@
+
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from app.config import Config
@@ -12,8 +13,8 @@ def create_app():
 
     db.init_app(app)
 
- # Đăng ký API tìm kiếm xe
-    from app.routes.search import search_bp
+    # Đăng ký Controller tìm kiếm xe
+    from app.controllers.search_controller import search_bp
     app.register_blueprint(search_bp)
-    
+
     return app
