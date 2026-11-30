@@ -67,22 +67,23 @@ Hệ thống được xây dựng theo mô hình MVC kết hợp Service và Rep
 ### 3.2. Cấu trúc thư mục và phân công người phụ trách
 
 ```text
+
 VR5-Car-Rental-Search/
 │
 ├── app/
 │   ├── __init__.py                       # Chung – Cả nhóm
-│   ├── config.py                         # Chung – Cả nhóm
+│   ├── config.py                          # Chung – Cả nhóm
 │   │
-│   ├── common/                           # Thành phần dùng chung – Cả nhóm
-│   │   ├── base_controller.py
-│   │   ├── base_service.py
-│   │   ├── base_repository.py
-│   │   ├── validators.py
-│   │   ├── exceptions.py
-│   │   └── constants.py
+│   ├── common/                            # Thành phần dùng chung
+│   │   ├── base_controller.py              # Chung
+│   │   ├── base_service.py                 # Chung
+│   │   ├── base_repository.py               # Chung
+│   │   ├── validators.py                    # Chung
+│   │   ├── exceptions.py                    # Chung
+│   │   └── constants.py                     # Chung
 │   │
-│   ├── models/                           # Database dùng chung
-│   │   │                                   # Phụ trách chính: Phan Thị Thanh Huyền
+│   ├── models/                             # Database dùng chung
+│   │   # Huyền điều phối cấu trúc, cả nhóm phối hợp
 │   │   ├── base.py
 │   │   ├── nguoi_dung.py
 │   │   ├── xe.py
@@ -96,62 +97,62 @@ VR5-Car-Rental-Search/
 │   │   └── danh_gia.py
 │   │
 │   ├── repositories/
-│   │   ├── xe_repository.py              # Phan Thị Thanh Huyền – F01
-│   │   ├── lich_su_repository.py         # Đồng Ngọc Phúc – F05
-│   │   └── danh_gia_repository.py        # Dùng chung – Phối hợp
+│   │   ├── xe_repository.py               # Huyền – F01
+│   │   ├── lich_su_repository.py          # Phúc – F05
+│   │   └── danh_gia_repository.py         # Chung – Phối hợp
 │   │
 │   ├── services/
-│   │   ├── search_service.py             # Phan Thị Thanh Huyền – F01
-│   │   ├── availability_service.py       # Phan Thị Thanh Huyền – F01
-│   │   ├── filter_service.py             # Nguyễn Võ Khánh Linh – F02
-│   │   ├── pricing_service.py            # Thới Đình Thị Thanh Lũy – F03
-│   │   ├── history_service.py            # Đồng Ngọc Phúc – F05
-│   │   └── recommendation_service.py     # Trần Xuân Sang – F06
+│   │   ├── search_service.py              # Huyền – F01
+│   │   ├── availability_service.py        # Huyền – F01
+│   │   ├── filter_service.py              # Linh – F02
+│   │   ├── pricing_service.py             # Lũy – F03
+│   │   ├── history_service.py             # Phúc – F05
+│   │   └── recommendation_service.py       # Sang – F06
 │   │
 │   ├── controllers/
-│   │   ├── search_controller.py          # Phan Thị Thanh Huyền – F01
-│   │   ├── filter_controller.py          # Nguyễn Võ Khánh Linh – F02
-│   │   ├── pricing_controller.py         # Thới Đình Thị Thanh Lũy – F03
-│   │   ├── history_controller.py         # Đồng Ngọc Phúc – F05
-│   │   ├── detail_controller.py          # Đoàn Thị Thảo Trâm – F04
-│   │   └── recommendation_controller.py  # Trần Xuân Sang – F06
+│   │   ├── search_controller.py           # Huyền – F01
+│   │   ├── filter_controller.py            # Linh – F02
+│   │   ├── pricing_controller.py           # Lũy – F03
+│   │   ├── history_controller.py            # Phúc – F05
+│   │   ├── detail_controller.py             # Trâm – F04
+│   │   └── recommendation_controller.py     # Sang – F06
 │   │
 │   ├── templates/
-│   │   ├── base.html                     # Chung – Cả nhóm
+│   │   ├── base.html                      # Chung – Cả nhóm
 │   │   ├── search/
-│   │   │   ├── index.html                # Phan Thị Thanh Huyền – F01
-│   │   │   └── results.html              # Phan Thị Thanh Huyền – F01
+│   │   │   ├── index.html                 # Huyền – F01
+│   │   │   └── results.html               # Huyền – F01, tích hợp F02/F03/F06
 │   │   ├── vehicle/
-│   │   │   └── detail.html               # Đoàn Thị Thảo Trâm – F04
+│   │   │   └── detail.html                # Trâm – F04 (nếu tích hợp)
 │   │   └── components/
-│   │       ├── search_form.html          # Phan Thị Thanh Huyền – F01
-│   │       ├── filter_sidebar.html       # Nguyễn Võ Khánh Linh – F02
-│   │       └── vehicle_card.html         # Đoàn Thị Thảo Trâm – F04
+│   │       ├── search_form.html           # Huyền – F01
+│   │       ├── filter_sidebar.html        # Linh – F02
+│   │       └── vehicle_card.html          # Phối hợp Huyền + Trâm
 │   │
 │   └── static/
-│       ├── css/                          # Giao diện – Cả nhóm
-│       ├── js/                           # Giao diện – Cả nhóm
-│       └── images/                       # Tài nguyên giao diện – Cả nhóm
+│       ├── css/                           # Chung – Cả nhóm
+│       ├── js/                            # Chung – Cả nhóm
+│       └── images/                        # Chung – Cả nhóm
 │
 ├── tests/
-│   ├── unit/                             # Mỗi thành viên kiểm thử module
-│   ├── integration/                      # Cả nhóm
-│   └── conftest.py                       # Chung – Cả nhóm
+│   ├── unit/                              # Mỗi thành viên kiểm thử module
+│   ├── integration/                        # Cả nhóm
+│   └── conftest.py                        # Chung – Cả nhóm
 │
-├── database/                             # Phan Thị Thanh Huyền – Phụ trách database
-│   ├── schema.sql                        # Cấu trúc database dùng chung
-│   └── seed.sql                          # Dữ liệu mẫu dùng chung
+├── database/
+│   ├── schema.sql                         # Huyền – Điều phối database
+│   └── seed.sql                           # Huyền – Điều phối database
 │
 ├── docs/
-│   ├── architecture.md                   # Chung – Cả nhóm
-│   └── api.md                            # Chung – Cả nhóm
+│   ├── architecture.md                    # Chung – Cả nhóm
+│   └── api.md                             # Chung – Cả nhóm
 │
-├── .env.example                          # Chung – Cả nhóm
-├── .gitignore                            # Chung – Cả nhóm
-├── requirements.txt                      # Chung – Cả nhóm
-├── run.py                                # Chung – Cả nhóm
-└── README.md                             # Chung – Cả nhóm
-```
+├── .env.example                           # Chung – Cả nhóm
+├── .gitignore                             # Chung – Cả nhóm
+├── requirements.txt                        # Chung – Cả nhóm
+├── run.py                                 # Chung – Cả nhóm
+└── README.md                               # Chung – Cả nhóm
+
 
 **Lưu ý:**
 
