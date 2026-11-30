@@ -5,7 +5,8 @@ from app import db
 class XeRepository:
 
     @staticmethod
-    def get_all_active_vehicles():
+    def get_all_active_vehicles(dia_diem=None):
+
         sql = """
             SELECT
                 x.ma_xe,
@@ -24,7 +25,32 @@ class XeRepository:
             WHERE x.trang_thai = 'DANG_HOAT_DONG'
         """
 
-        result = db.session.execute(db.text(sql))
+        params = {}
+
+        if dia_diem:
+
+            dia_diem_map = {
+                "Đà Nẵng": "Da Nang",
+                "Huế": "Hue",
+                "Hội An": "Hoi An",
+                "Quảng Nam": "Quang Nam"
+            }
+
+            dia_diem_db = dia_diem_map.get(
+                dia_diem,
+                dia_diem
+            )
+
+            sql += """
+                AND LOWER(TRIM(x.dia_diem)) = LOWER(TRIM(:dia_diem))
+            """
+
+            params["dia_diem"] = dia_diem_db
+
+        result = db.session.execute(
+            db.text(sql),
+            params
+        )
 
         return [
             dict(row)
