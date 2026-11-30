@@ -3,7 +3,7 @@ from app import db
 
 
 class NguoiDung(db.Model):
-    __tablename__ = "NGUOI_DUNG"
+    __tablename__ = "nguoi_dung"
 
     ma_nguoi_dung = db.Column(
         db.Integer,
@@ -30,11 +30,19 @@ class NguoiDung(db.Model):
     vai_tro = db.Column(
         db.String(30),
         nullable=False,
-        default="KHACH_HANG"
+        default="KHACH_HANG",
+        server_default="KHACH_HANG"
     )
 
     ngay_tao = db.Column(
         db.DateTime,
         nullable=False,
         server_default=db.func.current_timestamp()
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "vai_tro IN ('KHACH_HANG', 'CHU_XE', 'QUAN_TRI')",
+            name="chk_nguoi_dung_vai_tro"
+        ),
     )

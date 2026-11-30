@@ -3,7 +3,7 @@ from app import db
 
 
 class HinhAnhXe(db.Model):
-    __tablename__ = "HINH_ANH_XE"
+    __tablename__ = "hinh_anh_xe"
 
     ma_hinh_anh = db.Column(
         db.Integer,
@@ -13,7 +13,7 @@ class HinhAnhXe(db.Model):
 
     ma_xe = db.Column(
         db.Integer,
-        db.ForeignKey("XE.ma_xe"),
+        db.ForeignKey("xe.ma_xe"),
         nullable=False
     )
 
@@ -25,5 +25,13 @@ class HinhAnhXe(db.Model):
     la_anh_chinh = db.Column(
         db.Boolean,
         nullable=False,
-        default=False
+        default=False,
+        server_default="0"
+    )
+
+    __table_args__ = (
+        db.Index(
+            "idx_hinh_anh_xe",
+            "ma_xe"
+        ),
     )

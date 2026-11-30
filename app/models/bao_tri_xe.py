@@ -3,7 +3,7 @@ from app import db
 
 
 class BaoTriXe(db.Model):
-    __tablename__ = "BAO_TRI_XE"
+    __tablename__ = "bao_tri_xe"
 
     ma_bao_tri = db.Column(
         db.Integer,
@@ -13,7 +13,7 @@ class BaoTriXe(db.Model):
 
     ma_xe = db.Column(
         db.Integer,
-        db.ForeignKey("XE.ma_xe"),
+        db.ForeignKey("xe.ma_xe"),
         nullable=False
     )
 
@@ -31,3 +31,20 @@ class BaoTriXe(db.Model):
         db.String(500),
         nullable=True
     )
+
+    
+    __table_args__ = (
+        db.CheckConstraint(
+            "ngay_ket_thuc IS NULL OR ngay_ket_thuc >= ngay_bat_dau",
+            name="chk_bao_tri_ngay"
+        ),
+
+        db.Index(
+            "idx_bao_tri_xe_kiem_tra",
+            "ma_xe",
+            "ngay_bat_dau",
+            "ngay_ket_thuc"
+        ),
+    )
+
+

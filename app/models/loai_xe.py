@@ -3,7 +3,7 @@ from app import db
 
 
 class LoaiXe(db.Model):
-    __tablename__ = "LOAI_XE"
+    __tablename__ = "loai_xe"
 
     ma_loai_xe = db.Column(
         db.Integer,

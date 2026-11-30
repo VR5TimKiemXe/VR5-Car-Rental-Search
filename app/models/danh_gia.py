@@ -3,7 +3,7 @@ from app import db
 
 
 class DanhGia(db.Model):
-    __tablename__ = "DANH_GIA"
+    __tablename__ = "danh_gia"
 
     ma_danh_gia = db.Column(
         db.Integer,
@@ -13,13 +13,13 @@ class DanhGia(db.Model):
 
     ma_xe = db.Column(
         db.Integer,
-        db.ForeignKey("XE.ma_xe"),
+        db.ForeignKey("xe.ma_xe"),
         nullable=False
     )
 
     ma_khach_hang = db.Column(
         db.Integer,
-        db.ForeignKey("NGUOI_DUNG.ma_nguoi_dung"),
+        db.ForeignKey("nguoi_dung.ma_nguoi_dung"),
         nullable=False
     )
 
@@ -37,4 +37,22 @@ class DanhGia(db.Model):
         db.DateTime,
         nullable=False,
         server_default=db.func.current_timestamp()
+    )
+
+   
+    __table_args__ = (
+        db.CheckConstraint(
+            "so_sao BETWEEN 1 AND 5",
+            name="chk_danh_gia_so_sao"
+        ),
+
+        db.Index(
+            "fk_danh_gia_khach_hang",
+            "ma_khach_hang"
+        ),
+
+        db.Index(
+            "idx_danh_gia_xe",
+            "ma_xe"
+        ),
     )

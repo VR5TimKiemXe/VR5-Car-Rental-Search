@@ -3,7 +3,7 @@ from app import db
 
 
 class TienIch(db.Model):
-    __tablename__ = "TIEN_ICH"
+    __tablename__ = "tien_ich"
 
     ma_tien_ich = db.Column(
         db.Integer,

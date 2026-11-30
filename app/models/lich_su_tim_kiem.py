@@ -3,7 +3,7 @@ from app import db
 
 
 class LichSuTimKiem(db.Model):
-    __tablename__ = "LICH_SU_TIM_KIEM"
+    __tablename__ = "lich_su_tim_kiem"
 
     ma_lich_su = db.Column(
         db.Integer,
@@ -13,7 +13,7 @@ class LichSuTimKiem(db.Model):
 
     ma_nguoi_dung = db.Column(
         db.Integer,
-        db.ForeignKey("NGUOI_DUNG.ma_nguoi_dung"),
+        db.ForeignKey("nguoi_dung.ma_nguoi_dung"),
         nullable=False
     )
 
@@ -27,4 +27,17 @@ class LichSuTimKiem(db.Model):
         db.DateTime,
         nullable=False,
         server_default=db.func.current_timestamp()
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "ngay_nhan IS NULL OR ngay_tra IS NULL OR ngay_tra >= ngay_nhan",
+            name="chk_lich_su_ngay"
+        ),
+
+        db.Index(
+            "idx_lich_su_nguoi_dung",
+            "ma_nguoi_dung",
+            "thoi_gian_tim"
+        ),
     )
