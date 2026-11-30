@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <title>{% block title %}VR5 - Thuê xe{% endblock %}</title>
+
+    <style>
+        :root {
+            --primary: #1976d2;
+            --primary-dark: #0d47a1;
+            --primary-light: #eaf3ff;
+            --bg: #f5f8fc;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Thanh điều hướng */
+        header {
+            background: linear-gradient(
+                120deg,
+                var(--primary-dark),
+                var(--primary)
+            );
+            color: var(--white);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 3px 15px rgba(13, 71, 161, 0.18);
+        }
+
+        .navbar {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: #bbdefb;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateY(-1px);
+        }
+
+        /* Nội dung chính */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 35px 24px 55px;
+        }
+
+        /* Chân trang */
+        footer {
+            background: var(--white);
+            border-top: 1px solid var(--border);
+            padding: 22px 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        footer p {
+            margin: 0;
+        }
+
+        footer strong {
+            color: var(--primary);
+        }
+
+        /* Hiệu ứng chung */
+        a {
+            transition: color 0.2s ease;
+        }
+
+        button {
+            transition: all 0.25s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 14px 18px;
+                gap: 12px;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            .nav-links {
+                width: 100%;
+                gap: 5px;
+            }
+
+            .nav-links a {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+
+            main {
+                padding: 25px 16px 40px;
+            }
+        }
+    </style>
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+    <header>
+        <nav class="navbar">
+
+            <a href="/" class="logo">
+                VR5 <span>CAR RENTAL</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="/">Trang chủ</a>
+                <a href="/api/vehicles">Danh sách xe</a>
+            </div>
+
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>
+            © 2026 <strong>VR5 Car Rental</strong> · Nhóm 9
+        </p>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>
