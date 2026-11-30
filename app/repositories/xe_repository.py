@@ -4,6 +4,7 @@ from app import db
 
 class XeRepository:
 
+    # 1. Lấy danh sách xe đang hoạt động
     @staticmethod
     def get_all_active_vehicles(dia_diem=None):
 
@@ -19,8 +20,8 @@ class XeRepository:
                 x.diem_danh_gia,
                 x.so_luot_thue,
                 l.ten_loai_xe
-            FROM XE x
-            JOIN LOAI_XE l
+            FROM xe x
+            JOIN loai_xe l
                 ON x.ma_loai_xe = l.ma_loai_xe
             WHERE x.trang_thai = 'DANG_HOAT_DONG'
         """
@@ -28,7 +29,6 @@ class XeRepository:
         params = {}
 
         if dia_diem:
-
             dia_diem_map = {
                 "Đà Nẵng": "Da Nang",
                 "Huế": "Hue",
@@ -37,22 +37,79 @@ class XeRepository:
             }
 
             dia_diem_db = dia_diem_map.get(
-                dia_diem,
-                dia_diem
+                dia_diem, dia_diem
             )
 
             sql += """
-                AND LOWER(TRIM(x.dia_diem)) = LOWER(TRIM(:dia_diem))
+                AND LOWER(TRIM(x.dia_diem))
+                    = LOWER(TRIM(:dia_diem))
             """
 
             params["dia_diem"] = dia_diem_db
 
         result = db.session.execute(
-            db.text(sql),
-            params
+            db.text(sql), params
         )
 
         return [
             dict(row)
             for row in result.mappings().all()
         ]
+
+    # 2. Kiểm tra xe có đơn đặt trùng lịch không
+    @staticmethod
+    def has_overlapping_booking(
+        ma_xe, ngay_nhan, ngay_tra
+    ):
+
+        sql = """
+            SELECT COUNT(*)
+            FROM don_dat_xe
+            WHERE ma_xe = :ma_xe
+              AND trang_thai_don IN (
+                  'CHO_XAC_NHAN',
+                  'DA_XAC_NHAN',
+                  'DANG_THUE'
+              )
+              AND ngay_nhan <= :ngay_tra
+              AND ngay_tra >= :ngay_nhan
+        """
+
+        count = db.session.execute(
+            db.text(sql),
+            {
+                "ma_xe": ma_xe,
+                "ngay_nhan": ngay_nhan,
+                "ngay_tra": ngay_tra
+            }
+        ).scalar()
+
+        return count > 0
+
+    # 3. Kiểm tra xe có lịch bảo trì trùng không
+    @staticmethod
+    def has_overlapping_maintenance(
+        ma_xe, ngay_nhan, ngay_tra
+    ):
+
+        sql = """
+            SELECT COUNT(*)
+            FROM bao_tri_xe
+            WHERE ma_xe = :ma_xe
+              AND ngay_bat_dau <= :ngay_tra
+              AND (
+                  ngay_ket_thuc IS NULL
+                  OR ngay_ket_thuc >= :ngay_nhan
+              )
+        """
+
+        count = db.session.execute(
+            db.text(sql),
+            {
+                "ma_xe": ma_xe,
+                "ngay_nhan": ngay_nhan,
+                "ngay_tra": ngay_tra
+            }
+        ).scalar()
+
+        return count > 0

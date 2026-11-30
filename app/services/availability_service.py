@@ -1,6 +1,6 @@
 
-from app import db
 from datetime import datetime
+from app.repositories.xe_repository import XeRepository
 
 
 class AvailabilityService:
@@ -21,70 +21,27 @@ class AvailabilityService:
                 ).date()
 
         except ValueError:
-            raise ValueError("Ngay phai co dinh dang YYYY-MM-DD")
+            raise ValueError(
+                "Ngay phai co dinh dang YYYY-MM-DD"
+            )
 
-        # 2. Kiểm tra ngày nhận và ngày trả
-        # Cho phép nhận và trả xe cùng ngày
+        # 2. Cho phép nhận và trả xe cùng ngày
         if ngay_tra < ngay_nhan:
             raise ValueError(
                 "Ngay tra phai lon hon hoac bang ngay nhan"
             )
 
-        # 3. Kiểm tra đơn đặt xe bị trùng lịch
-        sql_don_dat = """
-            SELECT COUNT(*)
-            FROM DON_DAT_XE
-            WHERE
-                ma_xe = :ma_xe
-
-                AND trang_thai_don IN (
-                    'CHO_XAC_NHAN',
-                    'DA_XAC_NHAN',
-                    'DANG_THUE'
-                )
-
-                AND ngay_nhan <= :ngay_tra
-                AND ngay_tra >= :ngay_nhan
-        """
-
-        so_don_trung = db.session.execute(
-            db.text(sql_don_dat),
-            {
-                "ma_xe": ma_xe,
-                "ngay_nhan": ngay_nhan,
-                "ngay_tra": ngay_tra
-            }
-        ).scalar()
-
-        if so_don_trung > 0:
+        # 3. Kiểm tra đơn đặt xe trùng lịch
+        if XeRepository.has_overlapping_booking(
+            ma_xe, ngay_nhan, ngay_tra
+        ):
             return False
 
-        # 4. Kiểm tra lịch bảo trì xe
-        sql_bao_tri = """
-            SELECT COUNT(*)
-            FROM BAO_TRI_XE
-            WHERE
-                ma_xe = :ma_xe
-
-                AND ngay_bat_dau <= :ngay_tra
-
-                AND (
-                    ngay_ket_thuc IS NULL
-                    OR ngay_ket_thuc >= :ngay_nhan
-                )
-        """
-
-        so_lich_bao_tri = db.session.execute(
-            db.text(sql_bao_tri),
-            {
-                "ma_xe": ma_xe,
-                "ngay_nhan": ngay_nhan,
-                "ngay_tra": ngay_tra
-            }
-        ).scalar()
-
-        if so_lich_bao_tri > 0:
+        # 4. Kiểm tra lịch bảo trì trùng lịch
+        if XeRepository.has_overlapping_maintenance(
+            ma_xe, ngay_nhan, ngay_tra
+        ):
             return False
 
-        # 5. Xe không có đơn đặt trùng và không bảo trì
+        # 5. Không trùng lịch thuê và bảo trì
         return True
