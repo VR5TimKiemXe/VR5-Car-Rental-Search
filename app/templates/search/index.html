@@ -1,0 +1,78 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Tìm kiếm xe - VR5 Car Rental
+{% endblock %}
+
+{% block content %}
+
+<section class="search-section">
+
+    <div class="intro">
+        <h1>Tìm chiếc xe phù hợp với hành trình của bạn</h1>
+        <p>
+            Chọn thời gian thuê để khám phá danh sách xe đang khả dụng.
+        </p>
+    </div>
+
+    <div class="search-box">
+
+        <h2>Thời gian thuê xe</h2>
+
+        {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        {% include "components/search_form.html" %}
+
+    </div>
+
+</section>
+
+<style>
+    .search-section {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 20px 0;
+    }
+
+    .intro {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .intro h1 {
+        color: #1565c0;
+        font-size: 30px;
+        margin-bottom: 15px;
+    }
+
+    .intro p {
+        color: #666;
+        font-size: 17px;
+    }
+
+    .search-box {
+        background: #f8fbff;
+        padding: 25px;
+        border-radius: 12px;
+    }
+
+    .search-box h2 {
+        margin-bottom: 18px;
+        color: #333;
+    }
+
+    .error-message {
+        color: #d32f2f;
+        background: #ffebee;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+    }
+</style>
+
+{% endblock %}
