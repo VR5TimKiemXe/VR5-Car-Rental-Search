@@ -31,15 +31,21 @@ class DetailController:
     @detail_bp.route("/<int:ma_xe>/select", methods=["POST"])
     def select_vehicle(ma_xe):
         xe = Xe.query.filter_by(ma_xe=ma_xe).first_or_404()
-        ngay_nhan = request.form.get("ngay_nhan")
-        ngay_tra = request.form.get("ngay_tra")
+        ngay_nhan = request.form.get("ngay_nhan", "")
+        ngay_tra = request.form.get("ngay_tra", "")
 
-        # Kiểm tra tình trạng xe trước khi cho phép chọn
-        if getattr(xe, "trang_thai", "") != "san_sang":
+        # Kiểm tra tình trạng xe linh hoạt theo dữ liệu database của nhóm
+        trang_thai = str(getattr(xe, "trang_thai", "san_sang") or "san_sang").lower()
+        if trang_thai in ["bao_tri", "dang_thue", "ngung_hoat_dong", "0", "false"]:
             flash("Xe hiện không khả dụng để thuê.", "danger")
             return redirect(url_for("detail.view_detail", ma_xe=ma_xe))
 
-        flash(f"Bạn đã chọn xe {xe.ten_xe} thành công!", "success")
+
+        if ngay_nhan and ngay_tra:
+            flash(f"Bạn đã chọn xe {xe.ten_xe} (từ {ngay_nhan} đến {ngay_tra}) thành công!", "success")
+        else:
+            flash(f"Bạn đã chọn xe {xe.ten_xe} thành công!", "success")
+
         return redirect(
             url_for(
                 "detail.view_detail",
