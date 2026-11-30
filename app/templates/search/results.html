@@ -221,8 +221,12 @@ Kết quả tìm kiếm - VR5 Car Rental
             <!-- Giá thuê -->
             <div class="price">
                 {{ "{:,.0f}".format(xe.gia_thue_ngay|float) }} VNĐ/ngày
+                        <!-- Thêm nút Xem chi tiết (F04 - Trâm) ngay tại đây -->
             </div>
-
+        <a href="{{ url_for('detail.view_detail', ma_xe=xe.ma_xe, ngay_nhan=criteria.ngay_nhan, ngay_tra=criteria.ngay_tra) }}" 
+           class="btn btn-primary w-100 mt-2">
+            Xem chi tiết
+        </a>
         </div>
 
         {% endfor %}
