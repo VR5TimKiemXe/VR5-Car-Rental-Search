@@ -79,7 +79,7 @@ Kết quả tìm kiếm - VR5 Car Rental
                 <label for="filterFuel">Nhiên liệu</label>
 
                 <select id="filterFuel">
-           
+
                     <option value="">Tất cả nhiên liệu</option>
 
                     {% for fuel in vehicles|map(attribute='nhien_lieu')|unique|sort %}
@@ -218,10 +218,30 @@ Kết quả tìm kiếm - VR5 Car Rental
 
             </div>
 
-            <!-- Giá thuê -->
-            <div class="price">
-                {{ "{:,.0f}".format(xe.gia_thue_ngay|float) }} VNĐ/ngày
-            </div>
+
+<!-- F03 - Chi phí thuê xe dự kiến -->
+<div class="price">
+
+    <div class="daily-price">
+        {{ "{:,.0f}".format(xe.don_gia_ngay) }} VNĐ/ngày
+    </div>
+
+    <div class="rental-duration">
+        Số ngày thuê: {{ xe.so_ngay_thue }} ngày
+    </div>
+
+    <div class="estimated-cost">
+        <span class="estimated-cost-label">
+            Tổng chi phí dự kiến
+        </span>
+
+        <span class="estimated-cost-value">
+            {{ "{:,.0f}".format(xe.tong_chi_phi) }} VNĐ
+        </span>
+    </div>
+
+</div>
+
 
         </div>
 
@@ -418,16 +438,51 @@ Kết quả tìm kiếm - VR5 Car Rental
         font-size: 14px;
     }
 
-    /* Giá thuê */
 
-    .price {
-        color: #e65100;
-        font-size: 19px;
-        font-weight: bold;
-        margin-top: 15px;
-        padding-top: 12px;
-        border-top: 1px solid #eee;
-    }
+/* F03 - Chi phí thuê xe */
+
+.price {
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+}
+
+.daily-price {
+    color: #e65100;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.rental-duration {
+    color: #555;
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 6px;
+}
+
+.estimated-cost {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 12px;
+    padding: 12px;
+    background: #eaf3ff;
+    border-radius: 8px;
+}
+
+.estimated-cost-label {
+    color: #555;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.estimated-cost-value {
+    color: #1565c0;
+    font-size: 21px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
 
     /* Không có kết quả */
 

@@ -1,8 +1,7 @@
 
-from datetime import datetime, date
-
 from app.repositories.xe_repository import XeRepository
 from app.services.availability_service import AvailabilityService
+from app.services.pricing_service import PricingService
 
 
 class SearchService:
@@ -28,53 +27,26 @@ class SearchService:
                 "Địa điểm nhận xe không hợp lệ"
             )
 
-        # 2. Kiểm tra dữ liệu ngày
-        if not ngay_nhan or not ngay_tra:
-            raise ValueError(
-                "Vui lòng chọn ngày nhận và ngày trả xe"
+        # 2. Kiểm tra ngày thuê thông qua F03
+        ngay_nhan_obj, ngay_tra_obj = (
+            PricingService.validate_dates(
+                ngay_nhan,
+                ngay_tra
             )
-
-        # 3. Kiểm tra định dạng ngày
-        try:
-            ngay_nhan_obj = datetime.strptime(
-                ngay_nhan, "%Y-%m-%d"
-            ).date()
-
-            ngay_tra_obj = datetime.strptime(
-                ngay_tra, "%Y-%m-%d"
-            ).date()
-
-        except ValueError:
-            raise ValueError(
-                "Ngày phải có định dạng YYYY-MM-DD"
-            )
-
-        # 4. Không cho phép chọn ngày nhận trong quá khứ
-        hom_nay = date.today()
-
-        if ngay_nhan_obj < hom_nay:
-            raise ValueError(
-                "Ngày nhận xe không được nhỏ hơn ngày hiện tại"
-            )
-
-        # 5. Ngày trả phải lớn hơn hoặc bằng ngày nhận
-        if ngay_tra_obj < ngay_nhan_obj:
-            raise ValueError(
-                "Ngày trả phải lớn hơn hoặc bằng ngày nhận"
-            )
-
-        # 6. Tính số ngày thuê
-        so_ngay_thue = max(
-            1,
-            (ngay_tra_obj - ngay_nhan_obj).days
         )
 
-        # 7. Lấy xe đang hoạt động tại địa điểm đã chọn
+        # 3. Tính số ngày thuê thông qua F03
+        so_ngay_thue = PricingService.calculate_rental_days(
+            ngay_nhan,
+            ngay_tra
+        )
+
+        # 4. Lấy xe đang hoạt động tại địa điểm đã chọn
         all_vehicles = XeRepository.get_all_active_vehicles(
             dia_diem
         )
 
-        # 8. Kiểm tra khả dụng của từng xe
+        # 5. Kiểm tra khả dụng của từng xe
         available_vehicles = []
 
         for vehicle in all_vehicles:
@@ -88,7 +60,7 @@ class SearchService:
             if is_available:
                 available_vehicles.append(vehicle)
 
-        # 9. Trả kết quả tìm kiếm
+        # 6. Trả kết quả tìm kiếm
         return {
             "total": len(available_vehicles),
 

@@ -113,3 +113,21 @@ class XeRepository:
         ).scalar()
 
         return count > 0
+
+    # 4. Lấy đơn giá thuê theo mã xe - F03
+    @staticmethod
+    def get_daily_price(ma_xe):
+        """Lấy đơn giá thuê theo mã xe."""
+
+        sql = """
+            SELECT gia_thue_ngay
+            FROM xe
+            WHERE ma_xe = :ma_xe
+        """
+
+        result = db.session.execute(
+            db.text(sql),
+            {"ma_xe": ma_xe}
+        )
+
+        return result.scalar()

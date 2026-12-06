@@ -4,7 +4,7 @@ from datetime import date
 
 from app.repositories.xe_repository import XeRepository
 from app.services.search_service import SearchService
-
+from app.services.pricing_service import PricingService
 
 search_bp = Blueprint("search", __name__)
 
@@ -37,11 +37,25 @@ def search_page():
     ngay_tra = request.args.get("ngay_tra", "")
 
     try:
+
         result = SearchService.search_vehicles(
             ngay_nhan,
             ngay_tra,
             dia_diem
         )
+
+        # F03 - Tính chi phí thuê cho từng xe
+        for xe in result["data"]:
+
+            pricing = PricingService.calculate_pricing(
+                ngay_nhan,
+                ngay_tra,
+                xe["gia_thue_ngay"]
+            )
+
+            xe["so_ngay_thue"] = pricing["so_ngay_thue"]
+            xe["don_gia_ngay"] = pricing["don_gia_ngay"]
+            xe["tong_chi_phi"] = pricing["tong_chi_phi"]
 
         return render_template(
             "search/results.html",
