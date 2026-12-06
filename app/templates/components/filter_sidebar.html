@@ -1,0 +1,174 @@
+{#
+  filter_sidebar.html - F02: Bộ lọc và sắp xếp (Linh)
+  Biến nhận từ controller:
+    criteria        : điều kiện tìm kiếm (dia_diem, ngay_nhan, ngay_tra)
+    filters         : tiêu chí đang chọn (dict, có thể rỗng)
+    sort            : kiểu sắp xếp đang chọn
+    filter_options  : (tùy chọn) lựa chọn hiển thị; nếu không có sẽ lấy từ `vehicles`
+    vehicles        : danh sách xe đang hiển thị
+#}
+{% set f = filters or {} %}
+{% set opt = filter_options or {} %}
+{% set ds_xe = vehicles or [] %}
+{% set ds_loai = opt.get('loai_xe') if opt.get('loai_xe') is not none else (ds_xe|map(attribute='ten_loai_xe')|unique|sort|list) %}
+{% set ds_hang = opt.get('hang_xe') if opt.get('hang_xe') is not none else (ds_xe|map(attribute='hang_xe')|unique|sort|list) %}
+{% set ds_cho = opt.get('so_cho') if opt.get('so_cho') is not none else (ds_xe|map(attribute='so_cho')|unique|sort|list) %}
+{% set nhan_nl = {'xang': 'Xăng', 'dau': 'Dầu', 'dien': 'Điện'} %}
+{% set ds_nl = opt.get('nhien_lieu') if opt.get('nhien_lieu') is not none else (ds_xe|map(attribute='nhien_lieu')|unique|sort|list) %}
+{% set chon_tien_ich = f.get('tien_ich') or [] %}
+
+<form method="get" action="/filter" class="filter-sidebar" id="filterForm">
+
+    <!-- Giữ điều kiện tìm kiếm của F01 -->
+    <input type="hidden" name="dia_diem" value="{{ criteria.dia_diem }}">
+    <input type="hidden" name="ngay_nhan" value="{{ criteria.ngay_nhan }}">
+    <input type="hidden" name="ngay_tra" value="{{ criteria.ngay_tra }}">
+
+    <div class="fs-head">
+        <h3>Bộ lọc</h3>
+        <p>Các tiêu chí được kết hợp đồng thời</p>
+    </div>
+
+    <!-- Sắp xếp -->
+    <div class="fs-group">
+        <label for="fs_sort">Sắp xếp theo</label>
+        <select id="fs_sort" name="sort">
+            <option value="">Mặc định</option>
+            <option value="gia_asc" {% if sort == 'gia_asc' %}selected{% endif %}>Giá thuê: thấp đến cao</option>
+            <option value="gia_desc" {% if sort == 'gia_desc' %}selected{% endif %}>Giá thuê: cao đến thấp</option>
+            <option value="danh_gia_desc" {% if sort == 'danh_gia_desc' %}selected{% endif %}>Đánh giá: cao đến thấp</option>
+        </select>
+    </div>
+
+    <!-- Loại xe -->
+    <div class="fs-group">
+        <label for="fs_loai">Loại xe</label>
+        <select id="fs_loai" name="loai_xe">
+            <option value="">Tất cả loại xe</option>
+            {% for v in ds_loai %}
+            <option value="{{ v }}" {% if f.get('loai_xe') == v %}selected{% endif %}>{{ v }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Hãng xe -->
+    <div class="fs-group">
+        <label for="fs_hang">Hãng xe</label>
+        <select id="fs_hang" name="hang_xe">
+            <option value="">Tất cả hãng xe</option>
+            {% for v in ds_hang %}
+            <option value="{{ v }}" {% if f.get('hang_xe') == v %}selected{% endif %}>{{ v }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Số chỗ -->
+    <div class="fs-group">
+        <label for="fs_cho">Số chỗ ngồi</label>
+        <select id="fs_cho" name="so_cho">
+            <option value="">Tất cả số chỗ</option>
+            {% for v in ds_cho %}
+            <option value="{{ v }}" {% if f.get('so_cho') == v %}selected{% endif %}>{{ v }} chỗ</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Nhiên liệu -->
+    <div class="fs-group">
+        <label for="fs_nl">Nhiên liệu</label>
+        <select id="fs_nl" name="nhien_lieu">
+            <option value="">Tất cả nhiên liệu</option>
+            {% for v in ds_nl %}
+            {% set gia_tri = v.value if v is mapping else v %}
+            {% set nhan = v.label if v is mapping else nhan_nl.get(gia_tri|lower, gia_tri) %}
+            <option value="{{ gia_tri }}" {% if f.get('nhien_lieu') == gia_tri %}selected{% endif %}>{{ nhan }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Giá thuê -->
+    <div class="fs-group">
+        <label>Giá thuê (VNĐ/ngày)</label>
+        <div class="fs-price">
+            <input type="number" name="gia_min" min="0" step="1000" placeholder="Từ"
+                   value="{% if f.get('gia_min') is not none %}{{ f.get('gia_min')|int }}{% endif %}">
+            <span>–</span>
+            <input type="number" name="gia_max" min="0" step="1000" placeholder="Đến"
+                   value="{% if f.get('gia_max') is not none %}{{ f.get('gia_max')|int }}{% endif %}">
+        </div>
+        {% if opt.get('gia_min') is not none and opt.get('gia_max') is not none %}
+        <small>Giá các xe: {{ "{:,.0f}".format(opt.get('gia_min')|float) }} – {{ "{:,.0f}".format(opt.get('gia_max')|float) }}</small>
+        {% endif %}
+    </div>
+
+    <!-- Tiện ích -->
+    {% if opt.get('tien_ich') %}
+    <div class="fs-group">
+        <label>Tiện ích</label>
+        <div class="fs-checks">
+            {% for t in opt.get('tien_ich') %}
+            <label class="fs-check">
+                <input type="checkbox" name="tien_ich" value="{{ t.ma_tien_ich }}"
+                       {% if t.ma_tien_ich in chon_tien_ich %}checked{% endif %}>
+                {{ t.ten_tien_ich }}
+            </label>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="fs-actions">
+        <button type="submit" class="fs-apply">Áp dụng</button>
+        <a class="fs-reset"
+           href="/search?dia_diem={{ criteria.dia_diem|urlencode }}&ngay_nhan={{ criteria.ngay_nhan|urlencode }}&ngay_tra={{ criteria.ngay_tra|urlencode }}">
+            Xóa bộ lọc
+        </a>
+    </div>
+
+</form>
+
+<style>
+    .filter-sidebar {
+        background: white;
+        padding: 22px;
+        border-radius: 14px;
+        box-shadow: 0 3px 14px rgba(0, 0, 0, 0.06);
+        position: sticky;
+        top: 90px;
+    }
+    .fs-head h3 { color: #1565c0; font-size: 20px; margin-bottom: 2px; }
+    .fs-head p { color: #777; font-size: 13px; margin-bottom: 16px; }
+    .fs-group { margin-bottom: 16px; }
+    .fs-group > label { display: block; font-weight: 600; margin-bottom: 6px; color: #333; font-size: 14px; }
+    .fs-group select,
+    .fs-price input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #d5deea;
+        border-radius: 8px;
+        background: white;
+        font-size: 14px;
+        outline: none;
+    }
+    .fs-group select:focus,
+    .fs-price input:focus { border-color: #1565c0; box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.1); }
+    .fs-price { display: flex; align-items: center; gap: 8px; }
+    .fs-group small { display: block; margin-top: 5px; color: #888; font-size: 12px; }
+    .fs-checks { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
+    .fs-check { display: flex; align-items: center; gap: 8px; font-weight: 400 !important; font-size: 14px; cursor: pointer; margin: 0 !important; }
+    .fs-actions { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+    .fs-apply {
+        flex: 1;
+        padding: 11px 16px;
+        border: none;
+        border-radius: 8px;
+        background: #1565c0;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .fs-apply:hover { background: #0d47a1; }
+    .fs-reset { color: #1565c0; font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
+    .fs-reset:hover { text-decoration: underline; }
+    @media (max-width: 860px) { .filter-sidebar { position: static; } }
+</style>
