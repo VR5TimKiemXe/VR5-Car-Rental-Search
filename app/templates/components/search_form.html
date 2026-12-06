@@ -1,0 +1,124 @@
+
+<form action="/search" method="GET" class="search-form">
+
+    <!-- Địa điểm nhận xe -->
+    <div class="form-group">
+        <label for="dia_diem">Địa điểm nhận xe</label>
+        <select
+            id="dia_diem"
+            name="dia_diem"
+            required
+        >
+            <option value="">-- Chọn địa điểm --</option>
+
+            <option value="Đà Nẵng"
+                {% if dia_diem == 'Đà Nẵng' %}selected{% endif %}>
+                Đà Nẵng
+            </option>
+
+            <option value="Huế"
+                {% if dia_diem == 'Huế' %}selected{% endif %}>
+                Huế
+            </option>
+
+            <option value="Hội An"
+                {% if dia_diem == 'Hội An' %}selected{% endif %}>
+                Hội An
+            </option>
+
+            <option value="Quảng Nam"
+                {% if dia_diem == 'Quảng Nam' %}selected{% endif %}>
+                Quảng Nam
+            </option>
+        </select>
+    </div>
+
+    <!-- Ngày nhận xe -->
+    <div class="form-group">
+        <label for="ngay_nhan">Ngày nhận xe</label>
+        <input
+            type="date"
+            id="ngay_nhan"
+            name="ngay_nhan"
+            min="{{ today }}"
+            value="{{ ngay_nhan or '' }}"
+            required
+        >
+    </div>
+
+    <!-- Ngày trả xe -->
+    <div class="form-group">
+        <label for="ngay_tra">Ngày trả xe</label>
+        <input
+            type="date"
+            id="ngay_tra"
+            name="ngay_tra"
+            min="{{ ngay_nhan or today }}"
+            value="{{ ngay_tra or '' }}"
+            required
+        >
+    </div>
+
+    <button type="submit">Tìm kiếm xe</button>
+
+</form>
+
+<style>
+    .search-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr auto;
+        gap: 15px;
+        align-items: end;
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group label {
+        font-weight: bold;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 15px;
+        background: white;
+    }
+
+    .search-form button {
+        padding: 13px 20px;
+        border: none;
+        border-radius: 6px;
+        background: #1565c0;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .search-form button:hover {
+        background: #0d47a1;
+    }
+
+    @media (max-width: 900px) {
+        .search-form {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .search-form {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
