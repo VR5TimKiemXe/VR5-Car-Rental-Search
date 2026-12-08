@@ -19,7 +19,14 @@ class XeRepository:
                 x.dia_diem,
                 x.diem_danh_gia,
                 x.so_luot_thue,
-                l.ten_loai_xe
+                l.ten_loai_xe,
+                (
+                    SELECT ha.duong_dan_anh
+                    FROM hinh_anh_xe ha
+                    WHERE ha.ma_xe = x.ma_xe
+                    ORDER BY ha.la_anh_chinh DESC, ha.ma_hinh_anh ASC
+                    LIMIT 1
+                ) AS anh_chinh
             FROM xe x
             JOIN loai_xe l
                 ON x.ma_loai_xe = l.ma_loai_xe

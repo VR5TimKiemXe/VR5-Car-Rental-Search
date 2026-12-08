@@ -26,6 +26,20 @@ def index():
     )
 
 
+@search_bp.route("/vehicles", methods=["GET"])
+def vehicles_page():
+    """Render the active vehicle list as an HTML page."""
+    try:
+        vehicles = XeRepository.get_all_active_vehicles()
+        return render_template("search/vehicles.html", vehicles=vehicles)
+    except Exception:
+        return render_template(
+            "search/vehicles.html",
+            vehicles=[],
+            load_error="Không tải được danh sách xe. Vui lòng thử lại sau."
+        ), 500
+
+
 # =====================================================
 # TRANG KẾT QUẢ: TÌM KIẾM XE
 # =====================================================
