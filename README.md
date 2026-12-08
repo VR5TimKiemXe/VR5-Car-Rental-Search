@@ -566,7 +566,11 @@ Tạo file `.env` trong thư mục gốc:
 
 ```env
 SECRET_KEY=your_secret_key
-DATABASE_URL=mysql+pymysql://root:your_password@localhost/module_tim_kiem_thue_xe
+DB_USER=root
+DB_PASSWORD=your_password
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=module_tim_kiem_thue_xe
 ```
 
 Thay `your_password` bằng mật khẩu MySQL trên máy cá nhân.
@@ -577,7 +581,31 @@ File `.env.example` chỉ chứa các biến môi trường mẫu, không chứa
 
 ## 8. Chạy ứng dụng trên local
 
-Sau khi cài đặt môi trường và cấu hình database:
+Thực hiện các bước sau để tạo môi trường và chạy ứng dụng:
+
+### 8.1. Tạo và kích hoạt môi trường ảo `.venv` trên Windows
+
+Mở PowerShell tại thư mục gốc của dự án và chạy:
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+Khi môi trường ảo được kích hoạt, đầu dòng lệnh sẽ có tiền tố `(.venv)`. Nếu PowerShell chặn việc kích hoạt script, chỉ cho phép trong cửa sổ hiện tại rồi kích hoạt lại:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+Trước khi chạy ứng dụng, bảo đảm MySQL đang hoạt động, đã tạo database và đã chạy `database/schema.sql` cùng `database/seed.sql` theo mục 7. Cấu hình file `.env` theo mục 7.3; thay thông tin mẫu bằng tài khoản và tên database trên máy của bạn. Không đưa `.env` lên GitHub.
+
+### 8.2. Khởi động ứng dụng
+
+Với `(.venv)` đang hoạt động, chạy:
 
 ```bash
 python run.py
@@ -587,6 +615,12 @@ Nếu ứng dụng chạy thành công, mở trình duyệt tại:
 
 ```text
 http://127.0.0.1:5000
+```
+
+Để dừng máy chủ, nhấn `Ctrl+C` trong terminal. Khi hoàn tất, có thể thoát môi trường ảo bằng:
+
+```powershell
+deactivate
 ```
 
 Mỗi thành viên cần kiểm tra ứng dụng hoạt động trước khi bắt đầu phát triển module.
