@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Chi tiết xe - {{ xe.ten_xe }}{% endblock %}
+
+{% block content %}
+<style>
+    .detail-container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 25px;
+        background: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    .btn-back {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: #0d6efd;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    .btn-back:hover {
+        text-decoration: underline;
+    }
+    .alert-box {
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+    .alert-success {
+        background-color: #d1e7dd;
+        color: #0f5132;
+        border: 1px solid #badbcc;
+    }
+    .alert-danger {
+        background-color: #f8d7da;
+        color: #842029;
+        border: 1px solid #f5c2c7;
+    }
+    .car-header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 25px;
+        align-items: flex-start;
+    }
+    .car-image {
+        width: 100%;
+        max-width: 400px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: #f8f9fa;
+    }
+    .car-info {
+        flex: 1;
+        min-width: 260px;
+    }
+    .car-title {
+        margin: 0 0 10px 0;
+        color: #0d6efd;
+        font-size: 26px;
+    }
+    .car-price {
+        font-size: 22px;
+        font-weight: bold;
+        color: #dc3545;
+        margin: 0 0 15px 0;
+    }
+    .car-specs {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 20px 0;
+    }
+    .car-specs li {
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+    }
+    .badge-available {
+        background-color: #198754;
+        color: #fff;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 13px;
+    }
+    .badge-unavailable {
+        background-color: #6c757d;
+        color: #fff;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 13px;
+    }
+    .btn-select {
+        width: 100%;
+        padding: 12px;
+        background-color: #0d6efd;
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .btn-select:hover:not(:disabled) {
+        background-color: #0b5ed7;
+    }
+    .btn-select:disabled {
+        background-color: #adb5bd;
+        cursor: not-allowed;
+    }
+    .review-section {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+    }
+    .review-item {
+        background: #f8f9fa;
+        padding: 12px 15px;
+        border-radius: 6px;
+        margin-bottom: 10px;
+    }
+</style>
+
+<div class="detail-container">
+    <a href="javascript:history.back()" class="btn-back">&larr; Quay lại danh sách</a>
+
+    <!-- Hiển thị thông báo khi bấm Chọn thuê xe này -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert-box alert-{{ category }}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% set st = (xe.trang_thai|string if xe.trang_thai is not none else 'san_sang')|lower %}
+    {% set is_unavailable = st in ['bao_tri', 'dang_thue', 'ngung_hoat_dong', '0', 'false'] %}
+
+    <div class="car-header">
+        <img src="{{ xe.hinh_anh or url_for('static', filename='images/default-car.png') }}" 
+             class="car-image" alt="{{ xe.ten_xe }}">
+
+        <div class="car-info">
+            <h2 class="car-title">{{ xe.ten_xe }}</h2>
+            <p class="car-price">{{ "{:,.0f}".format(xe.gia_thue_ngay|float) }} VNĐ / ngày</p>
+            
+            <ul class="car-specs">
+                <li><strong>Hãng xe:</strong> {{ xe.hang_xe or 'Đang cập nhật' }}</li>
+                <li><strong>Số chỗ ngồi:</strong> {{ xe.so_cho }} chỗ</li>
+                <li><strong>Nhiên liệu:</strong> {{ xe.nhien_lieu or 'Đang cập nhật' }}</li>
+                <li><strong>Địa điểm:</strong> {{ xe.dia_diem or 'Đang cập nhật' }}</li>
+                <li>
+                    <strong>Tình trạng:</strong> 
+                    {% if not is_unavailable %}
+                        <span class="badge-available">Sẵn sàng cho thuê</span>
+                    {% else %}
+                        <span class="badge-unavailable">Không khả dụng</span>
+                    {% endif %}
+                </li>
+            </ul>
+
+            <form action="{{ url_for('detail.select_vehicle', ma_xe=xe.ma_xe) }}" method="POST">
+                <input type="hidden" name="ngay_nhan" value="{{ ngay_nhan }}">
+                <input type="hidden" name="ngay_tra" value="{{ ngay_tra }}">
+                <button type="submit" class="btn-select" {% if is_unavailable %}disabled{% endif %}>
+                    Chọn thuê xe này
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="review-section">
+        <h4>Đánh giá từ khách hàng ({{ danh_gia_list|length }})</h4>
+        {% if danh_gia_list %}
+            {% for dg in danh_gia_list %}
+                <div class="review-item">
+                    <strong>Điểm: {{ dg.so_sao }}/5</strong>
+                    <p style="margin: 5px 0 0 0;">{{ dg.noi_dung }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #6c757d;">Chưa có đánh giá nào cho xe này.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

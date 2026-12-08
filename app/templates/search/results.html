@@ -154,6 +154,10 @@ Kết quả tìm kiếm - VR5 Car Rental
 
                     </div>
 
+                    <a class="vehicle-detail-button" href="{{ url_for('detail.view_detail', ma_xe=xe.ma_xe, ngay_nhan=criteria.ngay_nhan, ngay_tra=criteria.ngay_tra) }}">
+                        Xem chi ti&#7871;t
+                    </a>
+
                 </div>
 
                 {% endfor %}
@@ -398,6 +402,21 @@ Kết quả tìm kiếm - VR5 Car Rental
     /* ==============================
        NÚT QUAY LẠI
     ============================== */
+
+    .vehicle-detail-button {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 9px 14px;
+        border: 1px solid #1565c0;
+        border-radius: 6px;
+        color: #1565c0;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .vehicle-detail-button:hover {
+        background: #eaf3ff;
+    }
 
     .back-button {
         display: inline-block;
