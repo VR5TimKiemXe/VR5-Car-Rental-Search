@@ -44,13 +44,8 @@
         gap: 25px;
         align-items: flex-start;
     }
-    .car-image {
-        width: 100%;
-        max-width: 400px;
-        border-radius: 8px;
-        object-fit: cover;
-        background: #f8f9fa;
-    }
+    .car-image { width: 100%; max-width: 420px; aspect-ratio: 4 / 3; border-radius: 16px; object-fit: cover; background: linear-gradient(135deg, #eaf2fb, #dce8f4); }
+    .car-image-placeholder { width: 100%; max-width: 420px; aspect-ratio: 4 / 3; display: grid; place-items: center; border-radius: 16px; color: #64748b; background: linear-gradient(135deg, #eaf2fb, #dce8f4); }
     .car-info {
         flex: 1;
         min-width: 260px;
@@ -138,8 +133,11 @@
     {% set is_unavailable = st in ['bao_tri', 'dang_thue', 'ngung_hoat_dong', '0', 'false'] %}
 
     <div class="car-header">
-        <img src="{{ xe.hinh_anh or url_for('static', filename='images/default-car.png') }}" 
-             class="car-image" alt="{{ xe.ten_xe }}">
+        {% if anh_chinh %}
+            <img src="{{ url_for('static', filename=anh_chinh) }}" class="car-image" alt="{{ xe.ten_xe }}" loading="lazy">
+        {% else %}
+            <div class="car-image-placeholder">Chưa có ảnh xe</div>
+        {% endif %}
 
         <div class="car-info">
             <h2 class="car-title">{{ xe.ten_xe }}</h2>

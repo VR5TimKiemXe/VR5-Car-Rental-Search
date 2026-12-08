@@ -5,9 +5,9 @@ Phụ trách: Nguyễn Võ Khánh Linh
 
 Service thuần nghiệp vụ, không phụ thuộc HTML/Flask:
     - Đọc và kiểm tra tiêu chí lọc từ request (parse_filters)
-    - Lọc theo loại xe, hãng, số chỗ, khoảng giá, nhiên liệu, tiện ích
+    - Lọc theo loại xe, hãng, số chỗ, nhiên liệu, tiện ích
     - Lọc theo điểm đánh giá tối thiểu (F03)
-    - Sắp xếp theo giá tăng/giảm, đánh giá
+    - Sắp xếp theo đánh giá cho API
     - Tạo danh sách lựa chọn cho giao diện bộ lọc
 
 Đầu vào là danh sách xe (list[dict]) đã được F01 kiểm tra khả dụng,
@@ -21,8 +21,6 @@ from decimal import Decimal, InvalidOperation
 
 # Các kiểu sắp xếp hợp lệ: mã -> nhãn hiển thị
 SORT_OPTIONS = {
-    "gia_asc": "Giá thuê: thấp đến cao",
-    "gia_desc": "Giá thuê: cao đến thấp",
     "danh_gia_desc": "Đánh giá: cao đến thấp",
 }
 
@@ -94,8 +92,6 @@ class FilterService:
             "loai_xe": get("loai_xe"),
             "hang_xe": get("hang_xe"),
             "so_cho": None,
-            "gia_min": None,
-            "gia_max": None,
             "nhien_lieu": get("nhien_lieu"),
             "diem_danh_gia_min": None,
             "tien_ich": [],
@@ -124,16 +120,6 @@ class FilterService:
 
             if filters["diem_danh_gia_min"] > 5:
                 raise ValueError("Điểm đánh giá không được lớn hơn 5")
-
-        # Lọc theo khoảng giá
-        for key, ten in (
-            ("gia_min", "Giá tối thiểu"),
-            ("gia_max", "Giá tối đa")
-        ):
-            raw = get(key)
-
-            if raw is not None:
-                filters[key] = FilterService._to_decimal(raw, ten)
 
         # Tiện ích: nhiều checkbox cùng tên "tien_ich"
         if hasattr(args, "getlist"):
@@ -170,18 +156,6 @@ class FilterService:
     def validate_filters(filters):
         """Kiểm tra tính hợp lệ của các tiêu chí lọc."""
 
-        gia_min = filters.get("gia_min")
-        gia_max = filters.get("gia_max")
-
-        if gia_min is not None and gia_max is not None:
-            gia_min = Decimal(str(gia_min))
-            gia_max = Decimal(str(gia_max))
-
-            if gia_min > gia_max:
-                raise ValueError(
-                    "Giá tối thiểu không được lớn hơn giá tối đa"
-                )
-
         # F03 - Kiểm tra điểm đánh giá từ 0 đến 5
         diem_min = filters.get("diem_danh_gia_min")
 
@@ -209,8 +183,6 @@ class FilterService:
             loai_xe
             hang_xe
             so_cho
-            gia_min
-            gia_max
             nhien_lieu
             diem_danh_gia_min
             tien_ich
@@ -235,19 +207,6 @@ class FilterService:
         nhien_lieu = norm(filters.get("nhien_lieu")) or None
 
         so_cho = filters.get("so_cho")
-
-        gia_min = filters.get("gia_min")
-        gia_max = filters.get("gia_max")
-
-        gia_min = (
-            None if gia_min is None
-            else Decimal(str(gia_min))
-        )
-
-        gia_max = (
-            None if gia_max is None
-            else Decimal(str(gia_max))
-        )
 
         # F03 - Điểm đánh giá tối thiểu
         diem_danh_gia_min = filters.get("diem_danh_gia_min")
@@ -298,22 +257,6 @@ class FilterService:
                 if not diem.is_finite() or diem < diem_danh_gia_min:
                     continue
 
-            # Lọc theo khoảng giá
-            gia = xe.get("gia_thue_ngay")
-
-            if gia_min is not None or gia_max is not None:
-
-                if gia is None:
-                    continue
-
-                gia = Decimal(str(gia))
-
-                if gia_min is not None and gia < gia_min:
-                    continue
-
-                if gia_max is not None and gia > gia_max:
-                    continue
-
             # OR: xe chỉ cần có ít nhất một tiện ích được chọn.
             if tien_ich and not tien_ich.intersection(
                 amenity_map.get(xe.get("ma_xe"), set())
@@ -338,15 +281,6 @@ class FilterService:
         if sort not in SORT_OPTIONS:
             raise ValueError("Kiểu sắp xếp không hợp lệ")
 
-        def gia(xe):
-            value = xe.get("gia_thue_ngay")
-
-            return (
-                Decimal(str(value))
-                if value is not None
-                else Decimal("Infinity")
-            )
-
         def diem(xe):
             value = xe.get("diem_danh_gia")
 
@@ -359,28 +293,11 @@ class FilterService:
         def luot(xe):
             return xe.get("so_luot_thue") or 0
 
-        # Giá thấp đến cao
-        if sort == "gia_asc":
-            return sorted(
-                vehicles,
-                key=lambda x: (gia(x), -diem(x))
-            )
-
-        # Giá cao đến thấp
-        if sort == "gia_desc":
-            return sorted(
-                vehicles,
-                key=lambda x: (
-                    -gia(x) if gia(x).is_finite() else Decimal(0),
-                    -diem(x)
-                )
-            )
-
         # Đánh giá cao trước
-        # Nếu bằng điểm: nhiều lượt thuê hơn, sau đó giá thấp hơn
+        # Nếu bằng điểm: ưu tiên xe có nhiều lượt thuê hơn
         return sorted(
             vehicles,
-            key=lambda x: (-diem(x), -luot(x), gia(x))
+            key=lambda x: (-diem(x), -luot(x))
         )
 
     # =================================================================
@@ -417,23 +334,21 @@ class FilterService:
                 if xe.get(key) not in (None, "")
             })
 
-        # Danh sách nhiên liệu
+        # Luôn hiển thị các loại nhiên liệu được hỗ trợ, kể cả khi xe loại đó
+        # không khả dụng trong kết quả tìm kiếm hiện tại.
+        fuel_values = {
+            FilterService.normalize_text(value): value
+            for value in uniq("nhien_lieu")
+        }
+        for fuel_code in FUEL_LABELS:
+            fuel_values.setdefault(fuel_code, fuel_code.capitalize())
+
         nhien_lieu = [
             {
-                "value": f,
-                "label": FUEL_LABELS.get(
-                    FilterService.normalize_text(f),
-                    f
-                )
+                "value": value,
+                "label": FUEL_LABELS.get(normalized, value),
             }
-            for f in uniq("nhien_lieu")
-        ]
-
-        # Khoảng giá của các xe khả dụng
-        gia = [
-            Decimal(str(xe["gia_thue_ngay"]))
-            for xe in vehicles
-            if xe.get("gia_thue_ngay") is not None
+            for normalized, value in sorted(fuel_values.items())
         ]
 
         # Danh sách tiện ích
@@ -446,12 +361,6 @@ class FilterService:
             "so_cho": uniq("so_cho"),
             "nhien_lieu": nhien_lieu,
             "tien_ich": all_amenities,
-            "gia_min": min(gia) if gia else None,
-            "gia_max": max(gia) if gia else None,
-            "sort": [
-                {"value": key, "label": value}
-                for key, value in SORT_OPTIONS.items()
-            ],
         }
 
     # =================================================================

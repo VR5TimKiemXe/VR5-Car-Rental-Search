@@ -6,7 +6,6 @@
     Biến nhận từ controller:
         criteria       : Điều kiện tìm kiếm
         filters        : Các tiêu chí đang chọn
-        sort           : Kiểu sắp xếp
         filter_options : Danh sách lựa chọn
         vehicles       : Danh sách xe
 #}
@@ -37,20 +36,6 @@
     <div class="fs-head">
         <h3>Bộ lọc tìm kiếm</h3>
         <p>Kết hợp các tiêu chí để tìm xe phù hợp</p>
-    </div>
-
-    <!-- Sắp xếp -->
-    <div class="fs-group">
-        <label for="fs_sort">Sắp xếp theo</label>
-        <select id="fs_sort" name="sort">
-            <option value="">Mặc định</option>
-            {% for item in opt.get('sort', []) %}
-            <option value="{{ item.value }}"
-                {% if sort == item.value %}selected{% endif %}>
-                {{ item.label }}
-            </option>
-            {% endfor %}
-        </select>
     </div>
 
     <!-- Loại xe -->
@@ -126,42 +111,6 @@
         </select>
     </div>
 
-    <!-- Khoảng giá thuê -->
-    <div class="fs-group">
-        <label>Giá thuê (VNĐ/ngày)</label>
-
-        <div class="fs-price">
-            <input
-                type="number"
-                name="gia_min"
-                min="0"
-                step="1000"
-                placeholder="Giá thấp nhất"
-                value="{% if f.get('gia_min') is not none %}{{ f.get('gia_min') }}{% endif %}"
-            >
-
-            <span>–</span>
-
-            <input
-                type="number"
-                name="gia_max"
-                min="0"
-                step="1000"
-                placeholder="Giá cao nhất"
-                value="{% if f.get('gia_max') is not none %}{{ f.get('gia_max') }}{% endif %}"
-            >
-        </div>
-
-        {% if opt.get('gia_min') is not none and opt.get('gia_max') is not none %}
-        <small>
-            Giá các xe:
-            {{ "{:,.0f}".format(opt.get('gia_min')|float) }}
-            –
-            {{ "{:,.0f}".format(opt.get('gia_max')|float) }} VNĐ/ngày
-        </small>
-        {% endif %}
-    </div>
-
     <!-- Tiện ích -->
     {% if opt.get('tien_ich') %}
     <div class="fs-group">
@@ -232,8 +181,7 @@
         font-size: 14px;
     }
 
-    .fs-group select,
-    .fs-price input {
+    .fs-group select {
         width: 100%;
         min-width: 0;
         box-sizing: border-box;
@@ -245,20 +193,9 @@
         outline: none;
     }
 
-    .fs-group select:focus,
-    .fs-price input:focus {
+    .fs-group select:focus {
         border-color: #1565c0;
         box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.1);
-    }
-
-    .fs-price {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .fs-price input {
-        flex: 1;
     }
 
     .fs-group small {

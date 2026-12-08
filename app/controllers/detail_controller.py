@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from app.models.xe import Xe
 from app.models.danh_gia import DanhGia
+from app.models.hinh_anh_xe import HinhAnhXe
 
 detail_bp = Blueprint("detail", __name__, url_prefix="/vehicle")
 
@@ -14,6 +15,12 @@ class DetailController:
         
         # Lấy danh sách đánh giá của xe (nếu có)
         danh_gia_list = DanhGia.query.filter_by(ma_xe=ma_xe).all()
+        anh_chinh = (
+            HinhAnhXe.query
+            .filter_by(ma_xe=ma_xe)
+            .order_by(HinhAnhXe.la_anh_chinh.desc(), HinhAnhXe.ma_hinh_anh.asc())
+            .first()
+        )
         
         # Giữ lại ngày nhận/trả từ trang tìm kiếm truyền sang
         ngay_nhan = request.args.get("ngay_nhan", "")
@@ -23,6 +30,7 @@ class DetailController:
             "vehicle/detail.html",
             xe=xe,
             danh_gia_list=danh_gia_list,
+            anh_chinh=anh_chinh.duong_dan_anh if anh_chinh else None,
             ngay_nhan=ngay_nhan,
             ngay_tra=ngay_tra,
         )

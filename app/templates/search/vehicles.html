@@ -7,6 +7,9 @@
     .vehicles-heading { margin-bottom: 26px; }
     .vehicles-heading h1 { color: #123b68; font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.2; }
     .vehicles-heading p { color: #64748b; margin-top: 8px; }
+    .search-panel { padding: 20px; margin: 22px 0 30px; border: 1px solid #e2eaf2; border-radius: 18px; background: #fff; box-shadow: 0 8px 26px rgba(15, 45, 75, .05); }
+    .search-panel h2 { margin: 0 0 14px; color: #173b62; font-size: 1.1rem; }
+    .error-message { margin-bottom: 14px; padding: 11px 14px; border-radius: 10px; color: #9f1239; background: #fff1f2; }
     .vehicle-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); gap: 22px; }
     .vehicle-card { overflow: hidden; border: 1px solid #e2e8f0; border-radius: 18px; background: #fff; box-shadow: 0 8px 26px rgba(15, 45, 75, .07); }
     .vehicle-photo { display: block; width: 100%; height: 205px; object-fit: cover; background: linear-gradient(135deg, #eaf2fb, #dce8f4); }
@@ -28,6 +31,12 @@
 <section class="vehicles-heading">
     <h1>Danh sách xe</h1>
     <p>Chọn chiếc xe phù hợp cho chuyến đi tiếp theo của bạn.</p>
+</section>
+
+<section class="search-panel" aria-label="Tìm xe theo thời gian thuê">
+    <h2>Tìm xe theo lịch thuê</h2>
+    {% if error %}<div class="error-message">{{ error }}</div>{% endif %}
+    {% include "components/search_form.html" %}
 </section>
 
 {% if load_error %}<div class="load-error">{{ load_error }}</div>{% endif %}

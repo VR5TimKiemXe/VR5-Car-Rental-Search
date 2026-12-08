@@ -1,78 +1,342 @@
-
 {% extends "base.html" %}
 
-{% block title %}
-Tìm kiếm xe - VR5 Car Rental
-{% endblock %}
+{% block title %}Tìm xe phù hợp - VR5 Car Rental{% endblock %}
 
 {% block content %}
+<div class="search-page">
+    <section class="search-hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+            <span class="hero-eyebrow"><span></span> VR5 · CAR RENTAL</span>
+            <h1 id="hero-title">Tự do khám phá,<br><em>đúng xe cho hành trình.</em></h1>
+            <p class="hero-description">
+                Chọn điểm đến và thời gian. Tìm chiếc xe phù hợp với chuyến đi của bạn.
+            </p>
 
-<section class="search-section">
+            <div class="hero-highlights">
+                <div class="highlight-item">
+                    <span class="highlight-icon">₫</span>
+                    <span><strong>500.000đ</strong><small>mỗi ngày</small></span>
+                </div>
+                <div class="highlight-divider"></div>
+                <div class="highlight-item">
+                    <span class="highlight-icon">★</span>
+                    <span><strong>Chọn theo đánh giá</strong><small>tìm xe được yêu thích</small></span>
+                </div>
+            </div>
+        </div>
 
-    <div class="intro">
-        <h1>Tìm chiếc xe phù hợp với hành trình của bạn</h1>
-        <p>
-            Chọn thời gian thuê để khám phá danh sách xe đang khả dụng.
-        </p>
-    </div>
+        <div class="hero-art" aria-hidden="true">
+            <div class="art-orbit orbit-one"></div>
+            <div class="art-orbit orbit-two"></div>
+            <div class="art-route route-one"></div>
+            <div class="art-route route-two"></div>
+            <div class="art-pin pin-start"><span></span></div>
+            <div class="art-pin pin-end"><span></span></div>
+            <div class="art-glass-card">
+                <span class="glass-kicker">SẴN SÀNG LÊN ĐƯỜNG</span>
+                <strong>Đi thôi.</strong>
+                <div class="glass-line"><span></span></div>
+                <span class="glass-caption">Đà Nẵng · Huế · Hội An</span>
+            </div>
+            <div class="art-spark spark-one">✦</div>
+            <div class="art-spark spark-two">✧</div>
+        </div>
+    </section>
 
-    <div class="search-box">
-
-        <h2>Thời gian thuê xe</h2>
+    <section class="search-panel" aria-labelledby="search-title">
+        <div class="panel-heading">
+            <div class="panel-step">01</div>
+            <div>
+                <h2 id="search-title">Lên kế hoạch chuyến đi</h2>
+                <p>Nhập thông tin để xem xe đang khả dụng</p>
+            </div>
+        </div>
 
         {% if error %}
-        <div class="error-message">
-            {{ error }}
-        </div>
+        <div class="search-error" role="alert">{{ error }}</div>
         {% endif %}
 
         {% include "components/search_form.html" %}
 
-    </div>
+        <div class="panel-footnote">
+            <span class="footnote-check">✓</span>
+            Giá thuê đồng nhất <strong>500.000đ/ngày</strong>
+        </div>
+    </section>
 
-</section>
+    <section class="destination-strip" aria-label="Địa điểm hỗ trợ">
+        <span class="destination-label">Khám phá các điểm đến</span>
+        <div class="destination-list">
+            <span>Đà Nẵng</span>
+            <span>Huế</span>
+            <span>Hội An</span>
+            <span>Quảng Nam</span>
+        </div>
+    </section>
+</div>
 
 <style>
-    .search-section {
-        max-width: 1100px;
+    .search-page {
+        width: 100%;
+        max-width: 1120px;
         margin: 0 auto;
-        padding: 20px 0;
+        padding: 4px 0 10px;
+        color: #172b4d;
     }
 
-    .intro {
-        text-align: center;
-        margin-bottom: 35px;
+    .search-hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr);
+        min-height: 360px;
+        overflow: hidden;
+        border-radius: 28px;
+        padding: 42px 48px;
+        background:
+            radial-gradient(circle at 78% 48%, rgba(69, 160, 255, .28), transparent 32%),
+            linear-gradient(125deg, #0b1e3b 0%, #123c70 58%, #1b5b9c 100%);
+        color: #fff;
+        box-shadow: 0 22px 48px rgba(13, 48, 88, .18);
+        isolation: isolate;
     }
 
-    .intro h1 {
-        color: #1565c0;
-        font-size: 30px;
-        margin-bottom: 15px;
+    .hero-copy { position: relative; z-index: 2; align-self: center; }
+    .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 19px;
+        color: #b9d9fb;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.8px;
     }
-
-    .intro p {
-        color: #666;
+    .hero-eyebrow > span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #69e0c0;
+        box-shadow: 0 0 12px rgba(105, 224, 192, .9);
+    }
+    .search-hero h1 {
+        max-width: 610px;
+        margin: 0;
+        color: #fff;
+        font-size: clamp(34px, 4vw, 50px);
+        font-weight: 800;
+        letter-spacing: -1.8px;
+        line-height: 1.08;
+    }
+    .search-hero h1 em { color: #9ccfff; font-style: normal; }
+    .hero-description {
+        max-width: 440px;
+        margin: 18px 0 25px;
+        color: #c2d4e8;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+    .hero-highlights { display: flex; align-items: center; gap: 17px; }
+    .highlight-item { display: flex; align-items: center; gap: 10px; }
+    .highlight-icon {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border: 1px solid rgba(191, 222, 255, .28);
+        border-radius: 11px;
+        background: rgba(255, 255, 255, .09);
+        color: #c5e1ff;
         font-size: 17px;
+        font-weight: 800;
     }
+    .highlight-item strong,
+    .highlight-item small { display: block; }
+    .highlight-item strong { color: #fff; font-size: 12px; }
+    .highlight-item small { margin-top: 1px; color: #aec4db; font-size: 10px; }
+    .highlight-divider { width: 1px; height: 32px; background: rgba(201, 225, 250, .25); }
 
-    .search-box {
-        background: #f8fbff;
-        padding: 25px;
+    .hero-art { position: relative; min-height: 260px; }
+    .art-orbit {
+        position: absolute;
+        top: 50%;
+        left: 52%;
+        border: 1px solid rgba(171, 216, 255, .2);
+        border-radius: 50%;
+        transform: translate(-50%, -50%) rotate(-22deg);
+    }
+    .orbit-one { width: 340px; height: 210px; }
+    .orbit-two { width: 275px; height: 165px; transform: translate(-50%, -50%) rotate(28deg); }
+    .art-route {
+        position: absolute;
+        left: 19%;
+        top: 27%;
+        width: 210px;
+        height: 130px;
+        border: 2px dashed rgba(179, 220, 255, .44);
+        border-left-color: transparent;
+        border-bottom-color: transparent;
+        border-radius: 50%;
+        transform: rotate(24deg);
+    }
+    .route-two {
+        top: 43%;
+        left: 24%;
+        width: 165px;
+        height: 95px;
+        border-color: rgba(115, 236, 209, .55);
+        border-right-color: transparent;
+        border-top-color: transparent;
+        transform: rotate(-24deg);
+    }
+    .art-pin {
+        position: absolute;
+        z-index: 1;
+        display: grid;
+        width: 21px;
+        height: 21px;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, .55);
+        border-radius: 50%;
+        background: #61dbbd;
+        box-shadow: 0 0 20px rgba(97, 219, 189, .55);
+    }
+    .art-pin span { width: 5px; height: 5px; border-radius: 50%; background: #0b3154; }
+    .pin-start { top: 26%; left: 25%; }
+    .pin-end { right: 14%; bottom: 24%; background: #a4d2ff; box-shadow: 0 0 20px rgba(164, 210, 255, .5); }
+    .art-glass-card {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        left: 51%;
+        width: 206px;
+        padding: 20px;
+        border: 1px solid rgba(255, 255, 255, .28);
+        border-radius: 18px;
+        background: linear-gradient(145deg, rgba(255, 255, 255, .19), rgba(255, 255, 255, .07));
+        box-shadow: 0 18px 40px rgba(4, 18, 39, .2);
+        backdrop-filter: blur(12px);
+        transform: translate(-50%, -50%) rotate(-4deg);
+    }
+    .glass-kicker { display: block; color: #c5ddf5; font-size: 8px; font-weight: 800; letter-spacing: 1.2px; }
+    .art-glass-card strong { display: block; margin: 9px 0 14px; color: #fff; font-size: 28px; letter-spacing: -.8px; }
+    .glass-line { height: 3px; overflow: hidden; border-radius: 9px; background: rgba(255, 255, 255, .18); }
+    .glass-line span { display: block; width: 68%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #70e0c2, #a7d7ff); }
+    .glass-caption { display: block; margin-top: 10px; color: #d4e6f7; font-size: 10px; }
+    .art-spark { position: absolute; color: #93d3ff; }
+    .spark-one { top: 18%; right: 15%; font-size: 19px; }
+    .spark-two { bottom: 17%; left: 17%; color: #76e0c2; font-size: 25px; }
+
+    .search-panel {
+        position: relative;
+        z-index: 3;
+        margin: -30px 28px 0;
+        padding: 27px 30px 20px;
+        border: 1px solid rgba(222, 232, 244, .9);
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 16px 38px rgba(24, 56, 92, .12);
+    }
+    .panel-heading { display: flex; align-items: center; gap: 13px; margin-bottom: 20px; }
+    .panel-step {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
         border-radius: 12px;
+        background: #eaf3ff;
+        color: #1766b5;
+        font-size: 12px;
+        font-weight: 800;
     }
+    .panel-heading h2 { margin: 0; color: #173253; font-size: 19px; letter-spacing: -.3px; }
+    .panel-heading p { margin: 2px 0 0; color: #78899b; font-size: 12px; }
+    .search-error { margin-bottom: 15px; padding: 11px 14px; border: 1px solid #ffd4d4; border-radius: 10px; background: #fff5f5; color: #b42318; font-size: 13px; }
 
-    .search-box h2 {
-        margin-bottom: 18px;
-        color: #333;
+    .search-page .search-form {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr 1fr auto;
+        align-items: end;
+        gap: 12px;
     }
+    .search-page .form-group { min-width: 0; gap: 7px; }
+    .search-page .form-group label { color: #526579; font-size: 11px; font-weight: 700; }
+    .search-page .form-group input,
+    .search-page .form-group select {
+        min-height: 48px;
+        padding: 0 13px;
+        border: 1px solid #dbe4ee;
+        border-radius: 10px;
+        background: #fbfdff;
+        color: #1e344d;
+        font-size: 13px;
+        transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    .search-page .form-group input:focus,
+    .search-page .form-group select:focus {
+        border-color: #4d96e5;
+        outline: none;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(38, 126, 214, .12);
+    }
+    .search-page .date-input-wrap { gap: 6px; }
+    .search-page .date-input-wrap input { width: 100%; min-width: 0; }
+    .search-page .date-input-wrap .calendar-button {
+        min-height: 48px;
+        padding: 0 12px;
+        border: 1px solid #dbe4ee;
+        border-radius: 10px;
+        background: #f4f8fc;
+        color: #2675bd;
+    }
+    .search-page .search-form > button[type="submit"] {
+        min-height: 48px;
+        padding: 0 20px;
+        border-radius: 10px;
+        background: #1769b2;
+        box-shadow: 0 7px 16px rgba(23, 105, 178, .2);
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .search-page .search-form > button[type="submit"]:hover { background: #105995; }
+    .panel-footnote { display: flex; align-items: center; gap: 7px; margin-top: 15px; color: #78899b; font-size: 11px; }
+    .panel-footnote strong { color: #36536f; }
+    .footnote-check { color: #15a37a; font-weight: 900; }
 
-    .error-message {
-        color: #d32f2f;
-        background: #ffebee;
-        padding: 12px;
-        border-radius: 6px;
-        margin-bottom: 15px;
+    .destination-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 23px 28px 0;
+        padding: 0 2px;
+    }
+    .destination-label { color: #8292a3; font-size: 11px; font-weight: 700; }
+    .destination-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .destination-list span { padding: 6px 11px; border: 1px solid #e0e8f0; border-radius: 99px; background: #fff; color: #526579; font-size: 11px; font-weight: 600; }
+
+    @media (max-width: 900px) {
+        .search-hero { grid-template-columns: 1fr .65fr; padding: 36px 34px; }
+        .hero-art { transform: scale(.86); transform-origin: center right; }
+        .search-page .search-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .search-page .search-form > button[type="submit"] { width: 100%; }
+    }
+    @media (max-width: 640px) {
+        .search-hero { display: block; min-height: auto; padding: 31px 24px 28px; border-radius: 22px; }
+        .search-hero h1 { font-size: clamp(32px, 9vw, 43px); letter-spacing: -1.3px; }
+        .hero-description { margin: 14px 0 20px; font-size: 13px; }
+        .hero-highlights { gap: 11px; }
+        .highlight-item { gap: 7px; }
+        .highlight-item strong { font-size: 10px; }
+        .highlight-item small { font-size: 9px; }
+        .highlight-divider { margin: 0 2px; }
+        .hero-art { position: absolute; right: -74px; bottom: -93px; width: 230px; min-height: 220px; opacity: .24; transform: scale(.7); }
+        .search-panel { margin: -17px 10px 0; padding: 21px 16px 17px; border-radius: 16px; }
+        .panel-heading { margin-bottom: 16px; }
+        .panel-heading h2 { font-size: 17px; }
+        .search-page .search-form { grid-template-columns: 1fr; gap: 11px; }
+        .search-page .search-form > button[type="submit"] { width: 100%; }
+        .destination-strip { align-items: flex-start; flex-direction: column; margin: 19px 12px 0; }
+        .destination-list { gap: 6px; }
     }
 </style>
-
 {% endblock %}

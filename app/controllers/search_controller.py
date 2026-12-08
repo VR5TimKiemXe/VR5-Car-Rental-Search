@@ -16,7 +16,6 @@ search_bp = Blueprint("search", __name__)
 
 @search_bp.route("/", methods=["GET"])
 def index():
-
     return render_template(
         "search/index.html",
         today=date.today().isoformat(),
@@ -31,11 +30,22 @@ def vehicles_page():
     """Render the active vehicle list as an HTML page."""
     try:
         vehicles = XeRepository.get_all_active_vehicles()
-        return render_template("search/vehicles.html", vehicles=vehicles)
+        return render_template(
+            "search/vehicles.html",
+            vehicles=vehicles,
+            today=date.today().isoformat(),
+            dia_diem="",
+            ngay_nhan="",
+            ngay_tra=""
+        )
     except Exception:
         return render_template(
             "search/vehicles.html",
             vehicles=[],
+            today=date.today().isoformat(),
+            dia_diem="",
+            ngay_nhan="",
+            ngay_tra="",
             load_error="Không tải được danh sách xe. Vui lòng thử lại sau."
         ), 500
 
