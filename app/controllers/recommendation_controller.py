@@ -117,7 +117,7 @@ class RecommendationController(BaseController):
             limit=8,
         )
         return render_template(
-            "components/recommended_vehicles.html",
+            "recommendations/index.html",
             recommended_vehicles=recommendations,
             selected_location=dia_diem or "",
         )

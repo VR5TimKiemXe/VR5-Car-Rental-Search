@@ -134,7 +134,7 @@ Trường hợp nhận và trả xe cùng ngày được tính
 tối thiểu một ngày thuê, phù hợp với cách xử lý
 hiện tại của module F01.
 
-Quy tắc này cần được nhóm xác nhận chính thức.
+Nhóm đã xác nhận: nhận và trả xe cùng ngày được phép và tính phí tối thiểu 1 ngày thuê.
 
 ### 5.2. Tính tổng chi phí thuê
 
@@ -553,7 +553,7 @@ rà soát trước khi merge vào nhánh chung.
 - Stored Procedure cũ chưa đồng bộ hoàn toàn
   với nghiệp vụ Python về thuê cùng ngày.
 - Flask hiện không gọi Stored Procedure cũ.
-- Quy tắc thuê cùng ngày cần nhóm xác nhận.
+- Quy tắc thuê cùng ngày đã được nhóm xác nhận: tính phí 1 ngày.
 - Cấu hình TEST_DB_NAME cần thống nhất trong nhóm.
 - Cần rà soát các file dùng chung với F01.
 - Chưa xác nhận tương thích với toàn bộ module khác.
