@@ -137,11 +137,11 @@ def test_ket_hop_nhieu_xe_chi_giu_xe_thoa_tat_ca():
     assert ids(FilterService.apply_filters(ds, {"hang_xe": "toyota", "so_cho": 7})) == [1]
 
 
-def test_loc_tien_ich_phai_co_du_tat_ca_tien_ich_da_chon():
+def test_loc_tien_ich_chi_can_co_mot_tien_ich_da_chon():
     ds = [xe(1), xe(2), xe(3)]
     amenity_map = {1: {1, 2, 3}, 2: {1, 2}, 3: {3}}
     assert ids(FilterService.apply_filters(ds, {"tien_ich": [1, 2]}, amenity_map)) == [1, 2]
-    assert ids(FilterService.apply_filters(ds, {"tien_ich": [1, 2, 3]}, amenity_map)) == [1]
+    assert ids(FilterService.apply_filters(ds, {"tien_ich": [1, 2, 3]}, amenity_map)) == [1, 2, 3]
     assert ids(FilterService.apply_filters(ds, {"tien_ich": [9]}, amenity_map)) == []
 
 
@@ -205,7 +205,8 @@ def test_loc_roi_sap_xep():
 def test_parse_filters_bo_trong_la_none():
     filters, sort = FilterService.parse_filters({})
     assert filters == {"loai_xe": None, "hang_xe": None, "so_cho": None,
-                       "gia_min": None, "gia_max": None, "nhien_lieu": None, "tien_ich": []}
+                       "gia_min": None, "gia_max": None, "nhien_lieu": None,
+                       "diem_danh_gia_min": None, "tien_ich": []}
     assert sort == ""
 
 
