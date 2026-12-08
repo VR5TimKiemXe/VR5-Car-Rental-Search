@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Danh sách xe · VR5{% endblock %}
+
+{% block head %}
+<style>
+    .vehicles-heading { margin-bottom: 26px; }
+    .vehicles-heading h1 { color: #123b68; font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.2; }
+    .vehicles-heading p { color: #64748b; margin-top: 8px; }
+    .vehicle-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); gap: 22px; }
+    .vehicle-card { overflow: hidden; border: 1px solid #e2e8f0; border-radius: 18px; background: #fff; box-shadow: 0 8px 26px rgba(15, 45, 75, .07); }
+    .vehicle-photo { display: block; width: 100%; height: 205px; object-fit: cover; background: linear-gradient(135deg, #eaf2fb, #dce8f4); }
+    .photo-placeholder { height: 205px; display: grid; place-items: center; color: #64748b; font-weight: 600; background: linear-gradient(135deg, #eaf2fb, #dce8f4); }
+    .vehicle-info { padding: 18px; }
+    .vehicle-info h2 { color: #173b62; font-size: 1.2rem; margin-bottom: 3px; }
+    .vehicle-brand { color: #64748b; font-size: .92rem; }
+    .vehicle-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 15px 0; color: #475569; font-size: .9rem; }
+    .vehicle-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #edf1f5; padding-top: 14px; }
+    .vehicle-price { color: #1261ad; font-weight: 800; font-size: 1.1rem; }
+    .vehicle-price small { display: block; color: #64748b; font-size: .75rem; font-weight: 500; }
+    .vehicle-rating { color: #8a5b00; font-weight: 700; }
+    .empty-state { padding: 38px 22px; text-align: center; border-radius: 16px; background: #fff; color: #64748b; }
+    .load-error { padding: 14px 16px; border-radius: 10px; background: #fff1f2; color: #9f1239; margin-bottom: 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="vehicles-heading">
+    <h1>Danh sách xe</h1>
+    <p>Chọn chiếc xe phù hợp cho chuyến đi tiếp theo của bạn.</p>
+</section>
+
+{% if load_error %}<div class="load-error">{{ load_error }}</div>{% endif %}
+
+{% if vehicles %}
+<section class="vehicle-grid" aria-label="Các xe đang hoạt động">
+    {% for xe in vehicles %}
+    <article class="vehicle-card">
+        {% if xe.anh_chinh %}
+            <img class="vehicle-photo" src="{{ url_for('static', filename=xe.anh_chinh) }}" alt="{{ xe.ten_xe }}" loading="lazy">
+        {% else %}
+            <div class="photo-placeholder">Chưa có ảnh xe</div>
+        {% endif %}
+        <div class="vehicle-info">
+            <h2>{{ xe.ten_xe }}</h2>
+            <div class="vehicle-brand">{{ xe.hang_xe }}{% if xe.ten_loai_xe %} · {{ xe.ten_loai_xe }}{% endif %}</div>
+            <div class="vehicle-meta">
+                {% if xe.so_cho %}<span>{{ xe.so_cho }} chỗ</span>{% endif %}
+                {% if xe.nhien_lieu %}<span>{{ xe.nhien_lieu }}</span>{% endif %}
+                {% if xe.dia_diem %}<span>{{ xe.dia_diem }}</span>{% endif %}
+            </div>
+            <div class="vehicle-bottom">
+                <div class="vehicle-price">{{ "{:,.0f}".format(xe.gia_thue_ngay or 0) }} ₫<small>mỗi ngày</small></div>
+                <div class="vehicle-rating">★ {{ "%.1f"|format(xe.diem_danh_gia or 0) }}</div>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% elif not load_error %}
+<div class="empty-state">Hiện chưa có xe nào đang hoạt động.</div>
+{% endif %}
+{% endblock %}
