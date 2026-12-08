@@ -1,5 +1,4 @@
-@"
-# Python virtual environment
+﻿# Python virtual environment
 .venv/
 venv/
 
@@ -15,4 +14,3 @@ __pycache__/
 
 # IDE
 .vscode/
-"@ | Set-Content .gitignore

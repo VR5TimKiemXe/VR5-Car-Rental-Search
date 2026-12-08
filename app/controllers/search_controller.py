@@ -5,6 +5,7 @@ from datetime import date
 from app.repositories.xe_repository import XeRepository
 from app.services.search_service import SearchService
 from app.services.pricing_service import PricingService
+from app.services.filter_service import FilterService
 
 search_bp = Blueprint("search", __name__)
 
@@ -57,11 +58,18 @@ def search_page():
             xe["don_gia_ngay"] = pricing["don_gia_ngay"]
             xe["tong_chi_phi"] = pricing["tong_chi_phi"]
 
+        # F02 - Lấy dữ liệu hiển thị trên sidebar bộ lọc
+        filter_options = FilterService.get_filter_options(result["data"])
+
         return render_template(
             "search/results.html",
             criteria=result["criteria"],
             total=result["total"],
-            vehicles=result["data"]
+            vehicles=result["data"],
+            filters={},
+            sort="",
+            filter_options=filter_options,
+            filter_error=None
         )
 
     except ValueError as e:

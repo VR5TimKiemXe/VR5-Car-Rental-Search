@@ -9,6 +9,7 @@ Kết quả tìm kiếm - VR5 Car Rental
 
 <section class="results-section">
 
+    <!-- Tiêu đề -->
     <h1>Kết quả tìm kiếm xe</h1>
 
     <!-- Thông tin tìm kiếm -->
@@ -21,12 +22,12 @@ Kết quả tìm kiếm - VR5 Car Rental
 
         <p>
             <strong>Ngày nhận:</strong>
-            {{ criteria.ngay_nhan }}
+            {{ criteria.ngay_nhan[8:10] }}/{{ criteria.ngay_nhan[5:7] }}/{{ criteria.ngay_nhan[0:4] }}
         </p>
 
         <p>
             <strong>Ngày trả:</strong>
-            {{ criteria.ngay_tra }}
+            {{ criteria.ngay_tra[8:10] }}/{{ criteria.ngay_tra[5:7] }}/{{ criteria.ngay_tra[0:4] }}
         </p>
 
         <p>
@@ -45,242 +46,163 @@ Kết quả tìm kiếm - VR5 Car Rental
         </h2>
     </div>
 
-    <!-- Bộ lọc -->
-    {% if total > 0 %}
+    <!-- F02 + F03: Sidebar và danh sách xe -->
+    <div class="results-layout">
 
-    <div class="filter-panel">
+        <!-- Sidebar bộ lọc F02 -->
+        {% include "components/filter_sidebar.html" %}
 
-        <div class="filter-header">
-            <div>
-                <h3>Bộ lọc tìm kiếm</h3>
-                <p>Chọn tiêu chí để tìm chiếc xe phù hợp với bạn</p>
+        <!-- Khu vực kết quả -->
+        <div class="results-main">
+
+            <!-- Thông báo lỗi bộ lọc -->
+            {% if filter_error %}
+            <div class="filter-error">
+                {{ filter_error }}
             </div>
-        </div>
+            {% endif %}
 
-        <div class="filter-grid">
+            {% if total > 0 %}
 
-            <!-- Hãng xe -->
-            <div class="filter-group">
-                <label for="filterBrand">Hãng xe</label>
+            <!-- Danh sách xe -->
+            <div class="vehicle-list" id="vehicleList">
 
-                <select id="filterBrand">
-                    <option value="">Tất cả hãng xe</option>
+                {% for xe in vehicles %}
 
-                    {% for hang in vehicles|map(attribute='hang_xe')|unique|sort %}
-                        <option value="{{ hang|lower }}">
-                            {{ hang }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
+                <div class="vehicle-card">
 
-            <!-- Nhiên liệu -->
-            <div class="filter-group">
-                <label for="filterFuel">Nhiên liệu</label>
+                    <!-- Tên xe -->
+                    <h3>{{ xe.ten_xe }}</h3>
 
-                <select id="filterFuel">
+                    <!-- Thông tin xe -->
+                    <div class="vehicle-info">
 
-                    <option value="">Tất cả nhiên liệu</option>
+                        <p>
+                            <strong>Hãng xe:</strong>
+                            {{ xe.hang_xe }}
+                        </p>
 
-                    {% for fuel in vehicles|map(attribute='nhien_lieu')|unique|sort %}
-    <option value="{{ fuel|lower }}">
-        {% if fuel|lower == 'xang' %}
-            Xăng
-        {% elif fuel|lower == 'dau' %}
-            Dầu
-        {% elif fuel|lower == 'dien' %}
-            Điện
-        {% else %}
-            {{ fuel }}
-        {% endif %}
-    </option>
-        {% endfor %}
-                </select>
-            </div>
+                        <p>
+                            <strong>Loại xe:</strong>
+                            {{ xe.ten_loai_xe }}
+                        </p>
 
-            <!-- Số chỗ -->
-            <div class="filter-group">
-                <label for="filterSeats">Số chỗ ngồi</label>
+                        <p>
+                            <strong>Số chỗ ngồi:</strong>
+                            {{ xe.so_cho }} chỗ
+                        </p>
 
-                <select id="filterSeats">
-                    <option value="">Tất cả số chỗ</option>
+                        <p>
+                            <strong>Nhiên liệu:</strong>
+                            {{ xe.nhien_lieu }}
+                        </p>
 
-                    {% for seat in vehicles|map(attribute='so_cho')|unique|sort %}
-                        {% if seat is not none %}
-                            <option value="{{ seat }}">
-                                {{ seat }} chỗ
-                            </option>
-                        {% endif %}
-                    {% endfor %}
-                </select>
-            </div>
+                        <p>
+                            <strong>Địa điểm xe:</strong>
+                            {{ xe.dia_diem }}
+                        </p>
 
-            <!-- Loại xe -->
-            <div class="filter-group">
-                <label for="filterType">Loại xe</label>
+                        <!-- Đánh giá -->
+                        <div class="rating">
 
-                <select id="filterType">
-                    <option value="">Tất cả loại xe</option>
+                            <strong>Đánh giá:</strong>
 
-                    {% for loai in vehicles|map(attribute='ten_loai_xe')|unique|sort %}
-                        <option value="{{ loai|lower }}">
-                            {{ loai }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
+                            {% set diem = xe.diem_danh_gia|float %}
 
-            <!-- Đánh giá -->
-            <div class="filter-group">
-                <label for="filterRating">Đánh giá</label>
+                            <span class="stars">
+                                {% for i in range(1, 6) %}
+                                    {% if diem >= i %}
+                                        ★
+                                    {% elif diem >= i - 0.5 %}
+                                        ◐
+                                    {% else %}
+                                        ☆
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
 
-                <select id="filterRating">
-                    <option value="0">Tất cả đánh giá</option>
-                    <option value="3">Từ 3 sao</option>
-                    <option value="4">Từ 4 sao</option>
-                    <option value="5">5 sao</option>
-                </select>
-            </div>
+                            <span class="rating-number">
+                                {{ diem }}/5
+                            </span>
 
-        </div>
+                        </div>
 
-        <button type="button" id="resetFilters">
-            Xóa bộ lọc
-        </button>
+                    </div>
 
-    </div>
+                    <!-- F03: Chi phí thuê xe dự kiến -->
+                    <div class="price">
 
-    <!-- Danh sách xe -->
-    <div class="vehicle-list" id="vehicleList">
+                        <div class="daily-price">
+                            {{ "{:,.0f}".format(xe.don_gia_ngay) }} VNĐ/ngày
+                        </div>
 
-        {% for xe in vehicles %}
+                        <div class="rental-duration">
+                            Số ngày thuê: {{ xe.so_ngay_thue }} ngày
+                        </div>
 
-        <div class="vehicle-card"
-             data-brand="{{ xe.hang_xe|lower }}"
-             data-fuel="{{ xe.nhien_lieu|lower }}"
-             data-seats="{{ xe.so_cho }}"
-             data-type="{{ xe.ten_loai_xe|lower }}"
-             data-rating="{{ xe.diem_danh_gia|float }}">
+                        <div class="estimated-cost">
 
-            <h3>{{ xe.ten_xe }}</h3>
+                            <span class="estimated-cost-label">
+                                Tổng chi phí dự kiến
+                            </span>
 
-            <div class="vehicle-info">
+                            <span class="estimated-cost-value">
+                                {{ "{:,.0f}".format(xe.tong_chi_phi) }} VNĐ
+                            </span>
 
-                <p>
-                    <strong>Hãng xe:</strong>
-                    {{ xe.hang_xe }}
-                </p>
+                        </div>
 
-                <p>
-                    <strong>Loại xe:</strong>
-                    {{ xe.ten_loai_xe }}
-                </p>
-
-                <p>
-                    <strong>Số chỗ ngồi:</strong>
-                    {{ xe.so_cho }} chỗ
-                </p>
-
-                <p>
-                    <strong>Nhiên liệu:</strong>
-                    {{ xe.nhien_lieu }}
-                </p>
-
-                <p>
-                    <strong>Địa điểm xe:</strong>
-                    {{ xe.dia_diem }}
-                </p>
-
-                <!-- Đánh giá -->
-                <div class="rating">
-
-                    <strong>Đánh giá:</strong>
-
-                    {% set diem = xe.diem_danh_gia|float %}
-
-                    <span class="stars">
-                        {% for i in range(1, 6) %}
-                            {% if diem >= i %}
-                                ★
-                            {% elif diem >= i - 0.5 %}
-                                ◐
-                            {% else %}
-                                ☆
-                            {% endif %}
-                        {% endfor %}
-                    </span>
-
-                    <span class="rating-number">
-                        {{ diem }}/5
-                    </span>
+                    </div>
 
                 </div>
 
+                {% endfor %}
+
             </div>
 
+            {% else %}
 
-<!-- F03 - Chi phí thuê xe dự kiến -->
-<div class="price">
+            <!-- Không có xe phù hợp -->
+            <div class="no-result">
 
-    <div class="daily-price">
-        {{ "{:,.0f}".format(xe.don_gia_ngay) }} VNĐ/ngày
-    </div>
+                <h3>Không tìm thấy xe phù hợp</h3>
 
-    <div class="rental-duration">
-        Số ngày thuê: {{ xe.so_ngay_thue }} ngày
-    </div>
+                <p>
+                    {% if filter_error %}
+                        Vui lòng kiểm tra lại tiêu chí lọc.
+                    {% else %}
+                        Hiện tại không có xe phù hợp với các tiêu chí bạn đã chọn.
+                        Vui lòng thay đổi bộ lọc để xem thêm xe.
+                    {% endif %}
+                </p>
 
-    <div class="estimated-cost">
-        <span class="estimated-cost-label">
-            Tổng chi phí dự kiến
-        </span>
+            </div>
 
-        <span class="estimated-cost-value">
-            {{ "{:,.0f}".format(xe.tong_chi_phi) }} VNĐ
-        </span>
-    </div>
-
-</div>
-
+            {% endif %}
 
         </div>
 
-        {% endfor %}
-
     </div>
 
-    <!-- Không có xe phù hợp sau khi lọc -->
-    <div class="no-result" id="filterNoResult" style="display: none;">
-        <h3>Không tìm thấy xe phù hợp</h3>
-        <p>Vui lòng thay đổi tiêu chí lọc để xem thêm xe.</p>
-    </div>
-
-    {% else %}
-
-    <!-- Không có xe khả dụng -->
-    <div class="no-result">
-        <h3>Không tìm thấy xe phù hợp</h3>
-        <p>
-            Hiện tại không có xe khả dụng tại địa điểm
-            và khoảng thời gian bạn đã chọn.
-            Vui lòng thử lại với tiêu chí khác.
-        </p>
-    </div>
-
-    {% endif %}
-
+    <!-- Quay lại tìm kiếm -->
     <a href="/" class="back-button">
         Quay lại tìm kiếm
     </a>
 
 </section>
 
+
 <!-- CSS -->
 <style>
 
+    /* ==============================
+       TỔNG THỂ
+    ============================== */
+
     .results-section {
-        max-width: 1100px;
+        max-width: 1200px;
         margin: 0 auto;
+        padding: 10px 15px;
     }
 
     .results-section h1 {
@@ -289,7 +211,9 @@ Kết quả tìm kiếm - VR5 Car Rental
         font-size: 28px;
     }
 
-    /* Thông tin tìm kiếm */
+    /* ==============================
+       THÔNG TIN TÌM KIẾM
+    ============================== */
 
     .search-info {
         display: flex;
@@ -299,13 +223,17 @@ Kết quả tìm kiếm - VR5 Car Rental
         padding: 20px;
         border-radius: 12px;
         margin-bottom: 25px;
-        box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
     }
 
     .search-info p {
         margin: 0;
         line-height: 1.8;
     }
+
+    /* ==============================
+       TIÊU ĐỀ KẾT QUẢ
+    ============================== */
 
     .results-heading {
         margin-bottom: 18px;
@@ -316,98 +244,60 @@ Kết quả tìm kiếm - VR5 Car Rental
         color: #263238;
     }
 
-    /* Bộ lọc */
-
-    .filter-panel {
-        background: white;
-        padding: 25px;
-        border-radius: 14px;
-        margin: 25px 0;
-        box-shadow: 0 3px 14px rgba(0,0,0,0.06);
-    }
-
-    .filter-header {
-        margin-bottom: 20px;
-    }
-
-    .filter-header h3 {
+    #totalVehicles {
         color: #1565c0;
-        font-size: 20px;
-        margin-bottom: 5px;
+        font-weight: bold;
     }
 
-    .filter-header p {
-        color: #777;
-        font-size: 14px;
-    }
+    /* ==============================
+       BỐ CỤC F02 + F03
+    ============================== */
 
-    .filter-grid {
+    .results-layout {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 18px;
-    }
-
-    .filter-group label {
-        display: block;
-        font-weight: 600;
-        margin-bottom: 8px;
-        color: #333;
-    }
-
-    .filter-group select {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #d5deea;
-        border-radius: 8px;
-        background: white;
-        font-size: 14px;
-        outline: none;
-        cursor: pointer;
-        transition: 0.2s;
-    }
-
-    .filter-group select:focus {
-        border-color: #1565c0;
-        box-shadow: 0 0 0 3px rgba(21,101,192,0.1);
-    }
-
-    #resetFilters {
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
         margin-top: 20px;
-        padding: 11px 20px;
-        border: none;
+    }
+
+    .results-main {
+        min-width: 0;
+    }
+
+    .filter-error {
+        padding: 12px 16px;
+        margin-bottom: 18px;
         border-radius: 8px;
-        background: #eaf3ff;
-        color: #1565c0;
-        font-weight: 600;
-        cursor: pointer;
-        transition: 0.2s;
+        background: #fff3e0;
+        color: #e65100;
+        font-size: 14px;
     }
 
-    #resetFilters:hover {
-        background: #d5e7ff;
-    }
-
-    /* Danh sách xe */
+    /* ==============================
+       DANH SÁCH XE
+    ============================== */
 
     .vehicle-list {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
         gap: 20px;
-        margin-top: 20px;
+        margin-top: 0;
     }
 
     .vehicle-card {
         background: white;
         padding: 22px;
         border-radius: 12px;
-        box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
         line-height: 1.8;
         transition: transform 0.25s, box-shadow 0.25s;
+        min-width: 0;
     }
 
     .vehicle-card:hover {
         transform: translateY(-4px);
-        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
     }
 
     .vehicle-card h3 {
@@ -421,7 +311,9 @@ Kết quả tìm kiếm - VR5 Car Rental
         color: #555;
     }
 
-    /* Đánh giá */
+    /* ==============================
+       ĐÁNH GIÁ
+    ============================== */
 
     .rating {
         margin-top: 10px;
@@ -438,61 +330,64 @@ Kết quả tìm kiếm - VR5 Car Rental
         font-size: 14px;
     }
 
+    /* ==============================
+       F03 - CHI PHÍ THUÊ XE
+    ============================== */
 
-/* F03 - Chi phí thuê xe */
+    .price {
+        margin-top: 15px;
+        padding-top: 12px;
+        border-top: 1px solid #eee;
+    }
 
-.price {
-    margin-top: 15px;
-    padding-top: 12px;
-    border-top: 1px solid #eee;
-}
+    .daily-price {
+        color: #e65100;
+        font-size: 19px;
+        font-weight: bold;
+    }
 
-.daily-price {
-    color: #e65100;
-    font-size: 19px;
-    font-weight: bold;
-}
+    .rental-duration {
+        color: #555;
+        font-size: 14px;
+        font-weight: 500;
+        margin-top: 6px;
+    }
 
-.rental-duration {
-    color: #555;
-    font-size: 14px;
-    font-weight: 500;
-    margin-top: 6px;
-}
+    .estimated-cost {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 12px;
+        padding: 12px;
+        background: #eaf3ff;
+        border-radius: 8px;
+    }
 
-.estimated-cost {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-top: 12px;
-    padding: 12px;
-    background: #eaf3ff;
-    border-radius: 8px;
-}
+    .estimated-cost-label {
+        color: #555;
+        font-size: 13px;
+        font-weight: 500;
+    }
 
-.estimated-cost-label {
-    color: #555;
-    font-size: 13px;
-    font-weight: 500;
-}
+    .estimated-cost-value {
+        color: #1565c0;
+        font-size: 21px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
 
-.estimated-cost-value {
-    color: #1565c0;
-    font-size: 21px;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-
-    /* Không có kết quả */
+    /* ==============================
+       KHÔNG CÓ KẾT QUẢ
+    ============================== */
 
     .no-result {
         background: white;
         padding: 30px;
         border-radius: 12px;
-        margin: 20px 0;
+        margin: 0;
         text-align: center;
         color: #555;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
     }
 
     .no-result h3 {
@@ -500,7 +395,9 @@ Kết quả tìm kiếm - VR5 Car Rental
         margin-bottom: 8px;
     }
 
-    /* Nút quay lại */
+    /* ==============================
+       NÚT QUAY LẠI
+    ============================== */
 
     .back-button {
         display: inline-block;
@@ -519,13 +416,26 @@ Kết quả tìm kiếm - VR5 Car Rental
         transform: translateY(-2px);
     }
 
-    /* Responsive */
+    /* ==============================
+       RESPONSIVE
+    ============================== */
 
-    @media (max-width: 600px) {
+    @media (max-width: 860px) {
 
-        .filter-grid {
+        .results-layout {
             grid-template-columns: 1fr;
         }
+
+        .vehicle-list {
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(230px, 1fr)
+            );
+        }
+
+    }
+
+    @media (max-width: 600px) {
 
         .search-info {
             flex-direction: column;
@@ -536,109 +446,12 @@ Kết quả tìm kiếm - VR5 Car Rental
             font-size: 23px;
         }
 
-    }
-
-</style>
-
-<!-- JavaScript lọc xe -->
-<script>
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const filterBrand = document.getElementById("filterBrand");
-    const filterFuel = document.getElementById("filterFuel");
-    const filterSeats = document.getElementById("filterSeats");
-    const filterType = document.getElementById("filterType");
-    const filterRating = document.getElementById("filterRating");
-
-    const resetButton = document.getElementById("resetFilters");
-
-    const vehicleCards = document.querySelectorAll(".vehicle-card");
-    const noResult = document.getElementById("filterNoResult");
-    const totalVehicles = document.getElementById("totalVehicles");
-
-    if (!filterBrand || !resetButton || !vehicleCards.length) {
-        return;
-    }
-
-    function filterVehicles() {
-
-        let visibleCount = 0;
-
-        vehicleCards.forEach(function (card) {
-
-            const brand = card.dataset.brand;
-            const fuel = card.dataset.fuel;
-            const seats = card.dataset.seats;
-            const type = card.dataset.type;
-
-            const rating = parseFloat(card.dataset.rating) || 0;
-
-            const selectedBrand = filterBrand.value.toLowerCase();
-            const selectedFuel = filterFuel.value.toLowerCase();
-            const selectedSeats = filterSeats.value;
-            const selectedType = filterType.value.toLowerCase();
-            const selectedRating = parseFloat(filterRating.value) || 0;
-
-            const matchBrand =
-                !selectedBrand || brand === selectedBrand;
-
-            const matchFuel =
-                !selectedFuel || fuel === selectedFuel;
-
-            const matchSeats =
-                !selectedSeats || seats === selectedSeats;
-
-            const matchType =
-                !selectedType || type === selectedType;
-
-            const matchRating =
-                rating >= selectedRating;
-
-            const isMatch =
-                matchBrand &&
-                matchFuel &&
-                matchSeats &&
-                matchType &&
-                matchRating;
-
-            card.style.display = isMatch ? "" : "none";
-
-            if (isMatch) {
-                visibleCount++;
-            }
-
-        });
-
-        totalVehicles.textContent = visibleCount;
-
-        if (noResult) {
-            noResult.style.display =
-                visibleCount === 0 ? "block" : "none";
+        .vehicle-list {
+            grid-template-columns: 1fr;
         }
 
     }
 
-    filterBrand.addEventListener("change", filterVehicles);
-    filterFuel.addEventListener("change", filterVehicles);
-    filterSeats.addEventListener("change", filterVehicles);
-    filterType.addEventListener("change", filterVehicles);
-    filterRating.addEventListener("change", filterVehicles);
-
-    resetButton.addEventListener("click", function () {
-
-        filterBrand.value = "";
-        filterFuel.value = "";
-        filterSeats.value = "";
-        filterType.value = "";
-        filterRating.value = "0";
-
-        filterVehicles();
-
-    });
-
-});
-
-</script>
+</style>
 
 {% endblock %}

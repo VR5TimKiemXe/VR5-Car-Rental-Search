@@ -1,67 +1,269 @@
 
-<form action="/search" method="GET" class="search-form">
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/vn.js"></script>
+
+<form action="/search" method="GET" class="search-form" data-today="{{ today }}">
 
     <!-- Địa điểm nhận xe -->
     <div class="form-group">
         <label for="dia_diem">Địa điểm nhận xe</label>
-        <select
-            id="dia_diem"
-            name="dia_diem"
-            required
-        >
-            <option value="">-- Chọn địa điểm --</option>
+        <select id="dia_diem" name="dia_diem" required>
+           <option value="">-- Chọn địa điểm --</option>
 
-            <option value="Đà Nẵng"
-                {% if dia_diem == 'Đà Nẵng' %}selected{% endif %}>
-                Đà Nẵng
-            </option>
+<option value="Đà Nẵng"
+    {% if dia_diem == 'Đà Nẵng' %}selected{% endif %}>
+    Đà Nẵng
+</option>
 
-            <option value="Huế"
-                {% if dia_diem == 'Huế' %}selected{% endif %}>
-                Huế
-            </option>
+<option value="Huế"
+    {% if dia_diem == 'Huế' %}selected{% endif %}>
+    Huế
+</option>
 
-            <option value="Hội An"
-                {% if dia_diem == 'Hội An' %}selected{% endif %}>
-                Hội An
-            </option>
+<option value="Hội An"
+    {% if dia_diem == 'Hội An' %}selected{% endif %}>
+    Hội An
+</option>
 
-            <option value="Quảng Nam"
-                {% if dia_diem == 'Quảng Nam' %}selected{% endif %}>
-                Quảng Nam
-            </option>
+<option value="Quảng Nam"
+    {% if dia_diem == 'Quảng Nam' %}selected{% endif %}>
+    Quảng Nam
+</option>
         </select>
     </div>
 
     <!-- Ngày nhận xe -->
     <div class="form-group">
-        <label for="ngay_nhan">Ngày nhận xe</label>
+        <label for="ngay_nhan_display">Ngày nhận xe</label>
+
+        <div class="date-input-wrap">
+            <input
+                type="text"
+                id="ngay_nhan_display"
+                placeholder="dd/mm/yyyy"
+                inputmode="numeric"
+                autocomplete="off"
+                value="{% if ngay_nhan %}{{ ngay_nhan[8:10] }}/{{ ngay_nhan[5:7] }}/{{ ngay_nhan[0:4] }}{% endif %}"
+                required
+            >
+
+            <button type="button"
+                    class="calendar-button"
+                    id="open_ngay_nhan"
+                    aria-label="Chọn ngày nhận">
+                📅
+            </button>
+        </div>
+
         <input
-            type="date"
+            type="hidden"
             id="ngay_nhan"
             name="ngay_nhan"
-            min="{{ today }}"
             value="{{ ngay_nhan or '' }}"
-            required
         >
     </div>
 
     <!-- Ngày trả xe -->
     <div class="form-group">
-        <label for="ngay_tra">Ngày trả xe</label>
+        <label for="ngay_tra_display">Ngày trả xe</label>
+
+        <div class="date-input-wrap">
+            <input
+                type="text"
+                id="ngay_tra_display"
+                placeholder="dd/mm/yyyy"
+                inputmode="numeric"
+                autocomplete="off"
+                value="{% if ngay_tra %}{{ ngay_tra[8:10] }}/{{ ngay_tra[5:7] }}/{{ ngay_tra[0:4] }}{% endif %}"
+                required
+            >
+
+            <button type="button"
+                    class="calendar-button"
+                    id="open_ngay_tra"
+                    aria-label="Chọn ngày trả">
+                📅
+            </button>
+        </div>
+
         <input
-            type="date"
+            type="hidden"
             id="ngay_tra"
             name="ngay_tra"
-            min="{{ ngay_nhan or today }}"
             value="{{ ngay_tra or '' }}"
-            required
         >
     </div>
 
     <button type="submit">Tìm kiếm xe</button>
 
 </form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.querySelector(".search-form");
+
+    const ngayNhanDisplay = document.getElementById("ngay_nhan_display");
+    const ngayTraDisplay = document.getElementById("ngay_tra_display");
+
+    const ngayNhanISO = document.getElementById("ngay_nhan");
+    const ngayTraISO = document.getElementById("ngay_tra");
+
+    const openNgayNhan = document.getElementById("open_ngay_nhan");
+    const openNgayTra = document.getElementById("open_ngay_tra");
+
+    const today = form.dataset.today;
+
+    // Chuyển dd/mm/yyyy thành yyyy-mm-dd
+    function convertDate(value) {
+
+        const match = value.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+
+        if (!match) return null;
+
+        const day = Number(match[1]);
+        const month = Number(match[2]);
+        const year = Number(match[3]);
+
+        const date = new Date(0);
+        date.setUTCHours(0, 0, 0, 0);
+        date.setUTCFullYear(year, month - 1, day);
+
+        if (
+            date.getUTCFullYear() !== year ||
+            date.getUTCMonth() !== month - 1 ||
+            date.getUTCDate() !== day
+        ) {
+            return null;
+        }
+
+        return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    }
+
+    // Khởi tạo lịch ngày nhận
+    const pickerNhan = flatpickr(ngayNhanDisplay, {
+        dateFormat: "d/m/Y",
+        minDate: today,
+        locale: "vn",
+        allowInput: true,
+        disableMobile: true,
+
+        onChange: function (selectedDates, dateStr) {
+
+            const ngayNhan = convertDate(dateStr);
+
+            if (ngayNhan) {
+                pickerTra.set("minDate", ngayNhan);
+            }
+
+            ngayNhanDisplay.setCustomValidity("");
+        }
+    });
+
+    // Khởi tạo lịch ngày trả
+    const pickerTra = flatpickr(ngayTraDisplay, {
+        dateFormat: "d/m/Y",
+        minDate: ngayNhanISO.value || today,
+        locale: "vn",
+        allowInput: true,
+        disableMobile: true,
+
+        onChange: function () {
+            ngayTraDisplay.setCustomValidity("");
+        }
+    });
+
+    // Mở lịch khi bấm biểu tượng
+    openNgayNhan.addEventListener("click", function () {
+        pickerNhan.open();
+    });
+
+    openNgayTra.addEventListener("click", function () {
+        pickerTra.open();
+    });
+
+    // Cập nhật ngày tối thiểu khi người dùng tự nhập ngày nhận
+    ngayNhanDisplay.addEventListener("change", function () {
+
+        const ngayNhan = convertDate(this.value);
+
+        if (ngayNhan) {
+            pickerTra.set("minDate", ngayNhan);
+        }
+    });
+
+    // Kiểm tra trước khi gửi tìm kiếm
+    form.addEventListener("submit", function (event) {
+
+        ngayNhanDisplay.setCustomValidity("");
+        ngayTraDisplay.setCustomValidity("");
+
+        const ngayNhan = convertDate(ngayNhanDisplay.value);
+        const ngayTra = convertDate(ngayTraDisplay.value);
+
+        if (!ngayNhan) {
+
+            ngayNhanDisplay.setCustomValidity(
+                "Vui lòng nhập ngày nhận theo định dạng dd/mm/yyyy."
+            );
+
+            event.preventDefault();
+            ngayNhanDisplay.reportValidity();
+            return;
+        }
+
+        if (!ngayTra) {
+
+            ngayTraDisplay.setCustomValidity(
+                "Vui lòng nhập ngày trả theo định dạng dd/mm/yyyy."
+            );
+
+            event.preventDefault();
+            ngayTraDisplay.reportValidity();
+            return;
+        }
+
+        if (ngayNhan < today) {
+
+            ngayNhanDisplay.setCustomValidity(
+                "Ngày nhận xe không được ở trong quá khứ."
+            );
+
+            event.preventDefault();
+            ngayNhanDisplay.reportValidity();
+            return;
+        }
+
+        if (ngayTra < ngayNhan) {
+
+            ngayTraDisplay.setCustomValidity(
+                "Ngày trả xe phải bằng hoặc sau ngày nhận xe."
+            );
+
+            event.preventDefault();
+            ngayTraDisplay.reportValidity();
+            return;
+        }
+
+        // Gửi ngày theo định dạng ISO cho Flask và F03
+        ngayNhanISO.value = ngayNhan;
+        ngayTraISO.value = ngayTra;
+    });
+
+    // Xóa thông báo lỗi khi người dùng nhập lại
+    ngayNhanDisplay.addEventListener("input", function () {
+        this.setCustomValidity("");
+    });
+
+    ngayTraDisplay.addEventListener("input", function () {
+        this.setCustomValidity("");
+    });
+
+});
+</script>
 
 <style>
     .search-form {
@@ -93,9 +295,35 @@
         border-radius: 6px;
         font-size: 15px;
         background: white;
+        box-sizing: border-box;
     }
 
-    .search-form button {
+    .date-input-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .date-input-wrap input {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .date-input-wrap .calendar-button {
+        padding: 10px 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        background: #f5f5f5;
+        color: #333;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .date-input-wrap .calendar-button:hover {
+        background: #e0e0e0;
+    }
+
+    .search-form > button[type="submit"] {
         padding: 13px 20px;
         border: none;
         border-radius: 6px;
@@ -106,7 +334,7 @@
         white-space: nowrap;
     }
 
-    .search-form button:hover {
+    .search-form > button[type="submit"]:hover {
         background: #0d47a1;
     }
 
