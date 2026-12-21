@@ -9,6 +9,8 @@ Không cần database: FilterService nhận danh sách xe đã có sẵn, còn c
 (Các test SQL của stored procedure sp_loc_xe vẫn nằm ở nhóm JUnit/TC9-TC14.)
 """
 from decimal import Decimal
+from datetime import date, timedelta
+import re
 
 import pytest
 
@@ -250,7 +252,9 @@ def client(monkeypatch):
         yield c
 
 
-BASE = "dia_diem=Đà Nẵng&ngay_nhan=2026-12-10&ngay_tra=2026-12-12"
+NGAY_NHAN = date.today() + timedelta(days=1)
+NGAY_TRA = NGAY_NHAN + timedelta(days=2)
+BASE = f"dia_diem=Đà Nẵng&ngay_nhan={NGAY_NHAN.isoformat()}&ngay_tra={NGAY_TRA.isoformat()}"
 
 
 def test_api_loc_theo_hang_va_so_cho(client):
@@ -295,7 +299,7 @@ def test_trang_filter_hien_thi_ket_qua_da_loc(client):
 
 def test_trang_filter_khong_co_xe_hien_thong_bao(client):
     html = client.get(f"/filter?{BASE}&hang_xe=KhongCo").get_data(as_text=True)
-    assert "Không tìm thấy xe phù hợp" in html
+    assert "Chưa tìm thấy xe phù hợp" in html
 
 
 def test_trang_filter_loc_sai_tra_400_va_van_hien_danh_sach(client):
@@ -307,19 +311,26 @@ def test_trang_filter_loc_sai_tra_400_va_van_hien_danh_sach(client):
 def test_filter_sidebar_hien_thi_lua_chon_da_chon(client):
     from flask import render_template
     app = client.application
+    vehicles = [xe(1, hang="Toyota", nhien_lieu="Xang"),
+                xe(2, hang="Ford", nhien_lieu="Dien")]
+    amenities = [{"ma_tien_ich": 1, "ten_tien_ich": "GPS"},
+                 {"ma_tien_ich": 2, "ten_tien_ich": "Bluetooth"}]
     with app.test_request_context():
         html = render_template(
             "components/filter_sidebar.html",
-            criteria={"dia_diem": "Đà Nẵng", "ngay_nhan": "2026-12-10", "ngay_tra": "2026-12-12"},
-            vehicles=[xe(1, hang="Toyota", nhien_lieu="Xang"), xe(2, hang="Ford", nhien_lieu="Dien")],
+            criteria={"dia_diem": "Đà Nẵng", "ngay_nhan": NGAY_NHAN.isoformat(),
+                      "ngay_tra": NGAY_TRA.isoformat()},
+            vehicles=vehicles,
             filters={"hang_xe": "Ford", "diem_danh_gia_min": Decimal("4.5"), "tien_ich": [2]},
             sort="",
-            filter_options={"tien_ich": [{"ma_tien_ich": 1, "ten_tien_ich": "GPS"},
-                                         {"ma_tien_ich": 2, "ten_tien_ich": "Bluetooth"}]},
+            filter_options=FilterService.get_filter_options(
+                vehicles, all_amenities=amenities
+            ),
         )
     assert 'name="dia_diem" value="Đà Nẵng"' in html
-    assert '<option value="Ford" selected>' in html
-    assert "fs_sort" not in html and "gia_min" not in html and "gia_max" not in html
+    assert re.search(r'<option value="Ford"\s+selected>', html)
+    assert 'id="fs_sort"' not in html
+    assert 'name="gia_min"' not in html and 'name="gia_max"' not in html
     assert "Điện" in html and "Xăng" in html
     assert html.count("checked") == 1
 

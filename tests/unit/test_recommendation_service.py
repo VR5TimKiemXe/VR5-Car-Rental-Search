@@ -1,3 +1,4 @@
+#Gợi ý và xếp hạng xe, loại xe ngừng hoạt động/đang bận, cá nhân hóa gợi ý và tìm xe tương tự.
 from datetime import date
 import pytest
 from app.services.recommendation_service import RecommendationService

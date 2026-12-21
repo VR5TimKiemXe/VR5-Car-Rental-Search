@@ -1,4 +1,4 @@
-
+#Kiểm tra logic tính số ngày và tổng tiền, cùng các trường hợp ngày/đơn giá không hợp lệ.
 import pytest
 from datetime import date, timedelta
 from decimal import Decimal

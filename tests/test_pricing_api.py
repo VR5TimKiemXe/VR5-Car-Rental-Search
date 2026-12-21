@@ -1,3 +1,4 @@
+#iểm thử API tính giá thuê, gồm dữ liệu hợp lệ, ngày sai/thiếu, mã xe không hợp lệ và lỗi hệ thống.
 import os
 import pytest
 from datetime import date, timedelta

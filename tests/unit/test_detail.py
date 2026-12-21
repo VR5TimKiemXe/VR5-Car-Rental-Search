@@ -1,3 +1,4 @@
+#Xem chi tiết xe có tồn tại/không tồn tại và chọn xe hợp lệ/không hợp lệ.
 import pytest
 from app import create_app
 
